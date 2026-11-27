@@ -7,8 +7,20 @@ if [[ -n "${OPENCODE_VERSION:-}" ]]; then
 else
   curl -fsSL https://opencode.ai/v2/install | bash
 fi
-bin="$(find /root/.opencode /root/.local/bin -type f -name opencode -perm -u+x 2>/dev/null | head -n 1)"
-[[ -n "${bin}" ]] || { echo "opencode binary not found after install" >&2; exit 1; }
-install -m 755 "${bin}" /usr/local/bin/opencode
+
+# The installer puts the binary into the home folder; it may be a symlink to the real file.
+bin=""
+for candidate in /root/.opencode/bin/opencode /root/.local/bin/opencode; do
+  if [[ -x "${candidate}" ]]; then
+    bin="${candidate}"
+    break
+  fi
+done
+if [[ -z "${bin}" ]]; then
+  echo "install-opencode: binary not found; the installer wrote:" >&2
+  find /root -maxdepth 4 -name 'opencode*' >&2 || true
+  exit 1
+fi
+install -m 755 "$(readlink -f "${bin}")" /usr/local/bin/opencode
 rm -rf /root/.opencode /root/.cache
 opencode --version

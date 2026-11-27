@@ -27,6 +27,6 @@ IMAGES ?= forwarder arch ubuntu fedora
 OPENCODE_VERSION ?=
 images:
 	for name in $(IMAGES); do \
-		podman build --pull=newer --build-arg OPENCODE_VERSION=$(OPENCODE_VERSION) \
+		podman build --pull=newer $(if $(OPENCODE_VERSION),--build-arg OPENCODE_VERSION=$(OPENCODE_VERSION)) \
 			-t localhost/rawrr/$$name:latest -f images/$$name/Containerfile images || exit 1; \
 	done

@@ -1,8 +1,12 @@
 package state
 
 import (
+	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -67,4 +71,23 @@ func TestLock(t *testing.T) {
 		t.Fatal(err)
 	}
 	unlock()
+}
+
+func TestModels(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/v1/models" {
+			http.NotFound(w, r)
+			return
+		}
+		w.Write([]byte(`{"data":[{"id":"Qwen3 Coder"},{"id":"gemma"}]}`))
+	}))
+	defer srv.Close()
+	port, _ := strconv.Atoi(srv.URL[strings.LastIndex(srv.URL, ":")+1:])
+	got, errs := Models([]int{port, 1}) // port 1: nothing listens
+	if len(got) != 2 || got[0].Ref != fmt.Sprintf("llm-%d/gemma", port) || got[1].ID != "Qwen3 Coder" {
+		t.Errorf("models = %+v", got)
+	}
+	if len(errs) != 1 || !strings.Contains(errs[0].Error(), "port 1") {
+		t.Errorf("errors = %v", errs)
+	}
 }

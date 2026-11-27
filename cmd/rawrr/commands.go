@@ -99,14 +99,22 @@ func cmdNew(st state.Store, args []string) error {
 		}
 	})
 	in := bufio.NewReader(os.Stdin)
+	models, _ := state.Models(cfg.LLMPorts)
+	var refs []string
+	for _, m := range models {
+		refs = append(refs, m.Ref)
+	}
 	if len(args) == 0 {
-		a, err := wizard.Run(in, os.Stdout, cfg.Defaults, *project)
+		a, err := wizard.Run(in, os.Stdout, cfg.Defaults, *project, refs)
 		if err != nil {
 			return err
 		}
 		req.Name, req.Project, req.Attrs = a.Name, a.Project, a.Attrs
 	} else if req.Name == "" {
 		return fmt.Errorf("--name is required (or run rawrr new without arguments for questions)")
+	}
+	if m := req.Attrs["model"]; m != "" && len(refs) > 0 && !contains(refs, m) {
+		fmt.Printf("Warning: no model server offers %s right now (rawrr models lists them).\n", m)
 	}
 
 	unlock, err := st.Lock()
@@ -137,6 +145,32 @@ func cmdNew(st state.Store, args []string) error {
 		printCreated(c)
 	}
 	return nil
+}
+
+func cmdModels(st state.Store, args []string) error {
+	cfg, err := st.Config()
+	if err != nil {
+		return err
+	}
+	models, errs := state.Models(cfg.LLMPorts)
+	for _, err := range errs {
+		fmt.Fprintln(os.Stderr, "warning:", err)
+	}
+	w := tabwriter.NewWriter(os.Stdout, 0, 2, 2, ' ', 0)
+	fmt.Fprintln(w, "MODEL (for --model)\tSERVER'S NAME")
+	for _, m := range models {
+		fmt.Fprintf(w, "%s\t%s\n", m.Ref, m.ID)
+	}
+	return w.Flush()
+}
+
+func contains(list []string, s string) bool {
+	for _, x := range list {
+		if x == s {
+			return true
+		}
+	}
+	return false
 }
 
 func cmdList(st state.Store, args []string) error {

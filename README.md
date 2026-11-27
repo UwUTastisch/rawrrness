@@ -32,6 +32,7 @@ make build                     # -> bin/rawrr (Go 1.24, standard library only)
 bin/rawrr setup                # first run creates config/defaults.env: set LLM_PORTS, run again
 make images                    # session images (arch, ubuntu, fedora) and the forwarder
 
+bin/rawrr models               # the models your servers offer, by the names rawrr and opencode use
 bin/rawrr new                  # asks questions; Enter takes the default
 bin/rawrr new --name lead --project demo --spawn 1 --memory 6G   # a head with a 6G pool
 bin/rawrr ls                   # all sessions, heads and orphans flagged

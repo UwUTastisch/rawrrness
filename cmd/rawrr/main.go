@@ -19,6 +19,7 @@ const usage = `rawrr - opencode sessions in boxes
   rawrr new                        create a session; asks questions
   rawrr new --name x [--attr v]    create a session from flags (rawrr new --help)
   rawrr ls                         list sessions
+  rawrr models                     the models your servers offer (names for --model)
   rawrr show <id>                  details, web address and password
   rawrr start|stop <id>            start or stop a session (stopping a head stops its children)
   rawrr rm <id> [--yes]            remove a session (data moves to data/removed/)
@@ -37,7 +38,7 @@ func main() {
 	}
 	cmd, args := os.Args[1], os.Args[2:]
 	commands := map[string]func(state.Store, []string) error{
-		"setup": cmdSetup, "new": cmdNew, "ls": cmdList, "show": cmdShow,
+		"setup": cmdSetup, "new": cmdNew, "ls": cmdList, "show": cmdShow, "models": cmdModels,
 		"start": cmdStart, "stop": cmdStop, "rm": cmdRemove, "shell": cmdShell, "logs": cmdLogs,
 		"diff": cmdDiff, "prestart": cmdPrestart, "snapshot": cmdSnapshot, "serve-broker": cmdServeBroker,
 	}

@@ -21,6 +21,25 @@ type Session struct {
 	Addr      string
 }
 
+// ModelKey turns a server's model id into opencode's model key, the part after "llm-<port>/".
+// It must match the jq expression in images/common/discover-models.sh:
+// ascii_downcase | gsub("[^a-z0-9._-]+"; "-") | gsub("^-+|-+$"; "").
+func ModelKey(id string) string {
+	b := []byte(id)
+	for i, c := range b {
+		if 'A' <= c && c <= 'Z' {
+			b[i] = c + 'a' - 'A'
+		}
+	}
+	key := notKeyChars.ReplaceAllString(string(b), "-")
+	return strings.Trim(key, "-")
+}
+
+var notKeyChars = regexp.MustCompile(`[^a-z0-9._-]+`)
+
+// ModelRef is how opencode names a model of the server on port: "llm-7000/qwen3-coder".
+func ModelRef(port int, id string) string { return fmt.Sprintf("llm-%d/%s", port, ModelKey(id)) }
+
 // WebPort is where opencode serves its web UI inside every session (images/common/entrypoint.sh).
 const WebPort = 4096
 

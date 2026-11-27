@@ -31,7 +31,7 @@ internal/policy/    config, request + parent -> attributes or errors     (pure)
 internal/plan/      session -> ordered steps; paths and volumes          (pure)
 internal/render/    Quadlet/slice templates (*.tmpl, embedded) -> text   (pure)
 internal/wizard/    interactive questions -> request
-internal/state/     finds the repo, reads data/, lock, publish address, TLS
+internal/state/     finds the repo, reads data/, lock, publish address, TLS, model servers
 internal/apply/     executes steps: safe paths, files, programs
 internal/broker/    request files in, response files out (os.Root, no links followed)
 images/             Containerfiles (arch, ubuntu, fedora, forwarder) + common/ entrypoint

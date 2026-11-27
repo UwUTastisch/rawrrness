@@ -118,3 +118,22 @@ func TestParseEnvPlainValues(t *testing.T) {
 		t.Errorf("got %v", got)
 	}
 }
+
+func TestModelKey(t *testing.T) {
+	// Same results as the jq expression in images/common/discover-models.sh.
+	tests := map[string]string{
+		"Qwen3 Coder 30B":                 "qwen3-coder-30b",
+		"unsloth/GLM-4.5-Air-GGUF:Q4_K_M": "unsloth-glm-4.5-air-gguf-q4_k_m",
+		"--weird--":                       "weird",
+		"model.gguf":                      "model.gguf",
+		"K":                               "", // Kelvin sign: not ASCII, so not lowercased
+	}
+	for in, want := range tests {
+		if got := ModelKey(in); got != want {
+			t.Errorf("ModelKey(%q) = %q; want %q", in, got, want)
+		}
+	}
+	if got := ModelRef(7000, "Qwen3 Coder"); got != "llm-7000/qwen3-coder" {
+		t.Errorf("ModelRef = %q", got)
+	}
+}

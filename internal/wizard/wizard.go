@@ -33,9 +33,10 @@ func skip(key string, a map[string]string) bool {
 	return false
 }
 
-// Run asks the questions on out and reads answers from r. defaults are the config's.
+// Run asks the questions on out and reads answers from r. defaults are the config's; models
+// are the model refs the servers offer right now, listed for the model question.
 // Pass the same reader to Confirm afterwards: a reader may buffer more than one line.
-func Run(r *bufio.Reader, out io.Writer, defaults attr.Set, defaultProject string) (Answers, error) {
+func Run(r *bufio.Reader, out io.Writer, defaults attr.Set, defaultProject string, models []string) (Answers, error) {
 	ask := func(prompt, def string, check func(string) (string, error)) (string, error) {
 		for tries := 0; tries < 3; tries++ {
 			fmt.Fprintf(out, "%s [%s]: ", prompt, def)
@@ -81,10 +82,16 @@ func Run(r *bufio.Reader, out io.Writer, defaults attr.Set, defaultProject strin
 		if def == "" {
 			def = "-"
 		}
+		if row.Key == "model" {
+			listModels(out, models)
+		}
 		row := row
 		v, err := ask(prompt, def, func(s string) (string, error) {
 			if s == "-" {
 				s = ""
+			}
+			if row.Key == "model" {
+				s = pickModel(s, models)
 			}
 			return attr.Normalize(row, s)
 		})
@@ -94,6 +101,26 @@ func Run(r *bufio.Reader, out io.Writer, defaults attr.Set, defaultProject strin
 		a.Attrs[row.Key] = v
 	}
 	return a, nil
+}
+
+func listModels(out io.Writer, models []string) {
+	if len(models) == 0 {
+		fmt.Fprintln(out, "  (no model server answered; type a model name or leave it empty)")
+		return
+	}
+	fmt.Fprintln(out, "  Models on your servers (type the number or the name):")
+	for i, m := range models {
+		fmt.Fprintf(out, "  %3d  %s\n", i+1, m)
+	}
+}
+
+// pickModel turns a number from the list into the model's name.
+func pickModel(answer string, models []string) string {
+	var n int
+	if _, err := fmt.Sscanf(answer, "%d", &n); err == nil && fmt.Sprint(n) == answer && n >= 1 && n <= len(models) {
+		return models[n-1]
+	}
+	return answer
 }
 
 // Confirm asks a yes/no question; Enter means yes, end of input means no.

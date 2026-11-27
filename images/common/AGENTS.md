@@ -61,7 +61,8 @@ how to split work. The mechanics:
 
    `name`: 1-16 lowercase letters and digits, unique on this host. `task`: the child's first
    prompt. Optional: `os`, `network`, `memory`, `cpu`, `pids`, `ports`, `spawn`, `children`,
-   `survive`, `model`. Leave them out to get sensible defaults.
+   `survive`, `model`. `ports` lists extra ports to publish; the web UI is always published.
+   Leave them out to get sensible defaults.
 2. Wait for `/run/rawrr/responses/<same file name>`: `{"ok": true, "id": "tests", "shared":
    "/shared/tests"}` or `{"ok": false, "error": "..."}`. An error names the attribute and the
    reason; change the request instead of sending the same one again.

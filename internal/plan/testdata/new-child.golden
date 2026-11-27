@@ -8,7 +8,7 @@ mkdir   /data/rawrrness/data/sessions/tests/work
 mkdir   /data/rawrrness/data/sessions/tests/sock
 mkdir   /data/rawrrness/data/sessions/tests/etc-opencode
 mkdir!  /data/rawrrness/data/projects/demo/shared/head/tests
-write   /data/rawrrness/data/sessions/tests/session.env (378 bytes, 600)
+write   /data/rawrrness/data/sessions/tests/session.env (374 bytes, 600)
 write   /data/rawrrness/data/sessions/tests/secret.env (49 bytes, 600)
 write   /data/rawrrness/data/sessions/tests/etc-opencode/opencode.json (74 bytes, 644)
 write   /data/rawrrness/data/sessions/tests/config/AGENTS.md (9 bytes, 644)
@@ -36,7 +36,7 @@ NETWORK="llm"
 OS="arch"
 PARENT="head"
 PIDS="1024"
-PORTS="4096"
+PORTS=""
 PROJECT="demo"
 PUBLISHED="4096:18000"
 REPO="ro"

@@ -62,7 +62,7 @@ func create(st state.Store, cfg policy.Config, req createRequest) (created, erro
 	if req.Parent != nil {
 		s.Parent = req.Parent.ID
 	}
-	if s.Published, err = policy.AllocatePorts(set.List("ports"), state.UsedPorts(sessions), cfg); err != nil {
+	if s.Published, err = policy.AllocatePorts(policy.PublishedPorts(set), state.UsedPorts(sessions), cfg); err != nil {
 		return created{}, err
 	}
 
@@ -117,11 +117,18 @@ func webURL(s attr.Session) string {
 	return fmt.Sprintf("https://%s:%d", s.Addr, s.Published[0].Outer)
 }
 
+func portLabel(p attr.Published) string {
+	if p.Inner == attr.WebPort {
+		return "web UI"
+	}
+	return fmt.Sprintf("port %d", p.Inner)
+}
+
 func printCreated(c created) {
 	s := c.Session
 	fmt.Printf("\nSession %s created (project %s, %s, network %s).\n", s.ID, s.Project, s.Attrs["os"], s.Attrs["network"])
 	for _, p := range s.Published {
-		fmt.Printf("  port %-5d  https://%s:%d\n", p.Inner, s.Addr, p.Outer)
+		fmt.Printf("  %-10s  https://%s:%d\n", portLabel(p), s.Addr, p.Outer)
 	}
 	if len(s.Published) > 0 {
 		fmt.Printf("  web login   user opencode, password %s\n", c.Password)

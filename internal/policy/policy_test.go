@@ -53,12 +53,12 @@ func TestForOwner(t *testing.T) {
 		wantErr string
 	}{
 		{"defaults", map[string]string{},
-			func(s attr.Set) bool { return s["memory"] == "1G" && s["network"] == "llm" && s["ports"] == "4096" }, ""},
+			func(s attr.Set) bool { return s["memory"] == "1G" && s["network"] == "llm" && s["ports"] == "" }, ""},
 		{"head", map[string]string{"spawn": "2", "memory": "4G"},
 			func(s attr.Set) bool { return s.Int("spawn") == 2 && s["memory"] == "4G" }, ""},
 		{"device is fine for the owner", map[string]string{"device": "/dev/ttyACM0"},
 			func(s attr.Set) bool { return s["device"] == "/dev/ttyACM0" }, ""},
-		{"network none drops the default ports", map[string]string{"network": "none"},
+		{"network none drops the default ports", map[string]string{"network": "none", "ports": ""},
 			func(s attr.Set) bool { return s["ports"] == "" }, ""},
 		{"network none with ports", map[string]string{"network": "none", "ports": "4096"}, nil, "can't publish"},
 		{"above the top cap", map[string]string{"memory": "8G"}, nil, "TOP_MEMORY"},
@@ -155,6 +155,23 @@ func TestAllocatePorts(t *testing.T) {
 	}
 	if _, err := AllocatePorts([]string{"1", "2"}, map[int]bool{18000: true, 18001: true}, cfg); err == nil {
 		t.Error("expected an error when the range is full")
+	}
+}
+
+func TestPublishedPorts(t *testing.T) {
+	tests := []struct {
+		network, ports string
+		want           string
+	}{
+		{"llm", "", "4096"},
+		{"open", "3000 4096", "4096 3000"},
+		{"none", "", ""},
+	}
+	for _, tt := range tests {
+		got := strings.Join(PublishedPorts(attr.Set{"network": tt.network, "ports": tt.ports}), " ")
+		if got != tt.want {
+			t.Errorf("PublishedPorts(%s, %q) = %q; want %q", tt.network, tt.ports, got, tt.want)
+		}
 	}
 }
 

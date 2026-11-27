@@ -191,7 +191,7 @@ func crossChecks(req map[string]string, out attr.Set) []error {
 	var errs []error
 	if out["network"] == "none" && out["ports"] != "" {
 		if _, asked := req["ports"]; asked {
-			errs = append(errs, fmt.Errorf("ports: a session with network=none can't publish ports"))
+			errs = append(errs, fmt.Errorf("ports: a session with network=none can't publish ports, not even its web UI"))
 		}
 		out["ports"] = ""
 	}
@@ -206,6 +206,22 @@ func unknownKeys(req map[string]string) []error {
 		}
 	}
 	return errs
+}
+
+// PublishedPorts are the ports inside a session that get a host port: the web UI first, then
+// the extra ports. A session without network publishes nothing.
+func PublishedPorts(s attr.Set) []string {
+	if s["network"] == "none" {
+		return nil
+	}
+	web := strconv.Itoa(attr.WebPort)
+	out := []string{web}
+	for _, p := range s.List("ports") {
+		if p != web {
+			out = append(out, p)
+		}
+	}
+	return out
 }
 
 // AllocatePorts gives each inner port a free host port from the range.

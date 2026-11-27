@@ -49,7 +49,7 @@ func session(t *testing.T, cfg policy.Config, id string, parent *attr.Session, r
 	if parent != nil {
 		s.Parent = parent.ID
 	}
-	s.Published, err = policy.AllocatePorts(set.List("ports"), map[int]bool{}, cfg)
+	s.Published, err = policy.AllocatePorts(policy.PublishedPorts(set), map[int]bool{}, cfg)
 	if len(s.Published) > 0 {
 		s.Addr = "192.0.2.10"
 	}

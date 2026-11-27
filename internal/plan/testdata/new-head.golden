@@ -14,7 +14,7 @@ mkdir   /data/rawrrness/data/sessions/head/sock/drafts
 mkdir   /data/rawrrness/data/sessions/head/sock/requests
 mkdir   /data/rawrrness/data/sessions/head/sock/responses
 mkdir!  /data/rawrrness/data/projects/demo/shared/head
-write   /data/rawrrness/data/sessions/head/session.env (368 bytes, 600)
+write   /data/rawrrness/data/sessions/head/session.env (364 bytes, 600)
 write   /data/rawrrness/data/sessions/head/secret.env (49 bytes, 600)
 write   /data/rawrrness/data/sessions/head/etc-opencode/opencode.json (74 bytes, 644)
 write   /data/rawrrness/data/sessions/head/config/AGENTS.md (9 bytes, 644)
@@ -41,7 +41,7 @@ NETWORK="llm"
 OS="arch"
 PARENT=""
 PIDS="1024"
-PORTS="4096"
+PORTS=""
 PROJECT="demo"
 PUBLISHED="4096:18000"
 REPO="rw"

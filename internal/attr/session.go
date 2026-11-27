@@ -21,6 +21,9 @@ type Session struct {
 	Addr      string
 }
 
+// WebPort is where opencode serves its web UI inside every session (images/common/entrypoint.sh).
+const WebPort = 4096
+
 // Published is one published port.
 type Published struct {
 	Inner, Outer int

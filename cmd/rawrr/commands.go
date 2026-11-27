@@ -215,7 +215,7 @@ func cmdShow(st state.Store, args []string) error {
 	fmt.Printf("  %-16s%s\n", "folder", dir)
 	fmt.Printf("  %-16s%s\n", "shared", st.Paths.SharedDir(s))
 	for _, p := range s.Published {
-		fmt.Printf("  port %-11dhttps://%s:%d\n", p.Inner, s.Addr, p.Outer)
+		fmt.Printf("  %-16shttps://%s:%d\n", portLabel(p), s.Addr, p.Outer)
 	}
 	if len(s.Published) > 0 {
 		secret, _ := os.ReadFile(filepath.Join(dir, "secret.env"))

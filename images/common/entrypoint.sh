@@ -40,6 +40,7 @@ fi
 cd "/workspace"
 [[ -d "${checkout}" ]] && cd "${checkout}"
 
+# 4096 is attr.WebPort in the Go code; rawrr always publishes it.
 opencode serve --hostname 127.0.0.1 --port 4096 &
 server=$!
 

@@ -5,7 +5,7 @@ mkdir   /data/rawrrness/data/sessions/web/config/skills/rawrr
 mkdir   /data/rawrrness/data/sessions/web/runtime
 mkdir   /data/rawrrness/data/sessions/web/home
 mkdir   /data/rawrrness/data/sessions/web/work
-mkdir   /data/rawrrness/data/sessions/web/sock
+mkdir   /data/rawrrness/data/sessions/web/relay
 mkdir   /data/rawrrness/data/sessions/web/etc-opencode
 mkdir!  /data/rawrrness/data/projects/demo/shared/web
 write   /data/rawrrness/data/sessions/web/session.env (374 bytes, 600)
@@ -14,8 +14,8 @@ write   /data/rawrrness/data/sessions/web/etc-opencode/opencode.json (74 bytes, 
 write   /data/rawrrness/data/sessions/web/config/AGENTS.md (0 bytes, 644)
 run     git init --quiet --bare /data/rawrrness/data/sessions/web/audit.git
 write   /home/rawrr/.config/systemd/user/rawrr-web.slice (195 bytes, 644)
-write   /data/rawrrness/data/quadlet/rawrr-web.container (1697 bytes, 644)
-write   /data/rawrrness/data/quadlet/rawrr-web-fwd.container (660 bytes, 644)
+write   /data/rawrrness/data/quadlet/rawrr-web.container (1704 bytes, 644)
+write   /data/rawrrness/data/quadlet/rawrr-web-fwd.container (662 bytes, 644)
 run     systemctl --user daemon-reload
 
 ===== /data/rawrrness/data/sessions/web/session.env
@@ -83,7 +83,7 @@ Volume=/data/rawrrness/data/sessions/web/home:/root:Z
 Volume=/data/rawrrness/data/sessions/web/config:/root/.config/opencode:Z
 Volume=/data/rawrrness/data/sessions/web/runtime:/root/.local/share/opencode:Z
 Volume=/data/rawrrness/data/sessions/web/work:/workspace:Z
-Volume=/data/rawrrness/data/sessions/web/sock:/run/rawrr:z
+Volume=/data/rawrrness/data/sessions/web/relay:/run/rawrr/relay:z
 Volume=/data/rawrrness/data/sessions/web/etc-opencode:/etc/opencode:ro,Z
 Volume=/data/rawrrness/data/projects/demo/shared/web:/shared:z
 Volume=/data/rawrrness/skills:/root/.config/opencode/skills/rawrr:ro,z
@@ -129,7 +129,7 @@ Memory=64m
 Network=pasta
 PublishPort=192.0.2.10:18000:18000
 PublishPort=192.0.2.10:18001:18001
-Volume=/data/rawrrness/data/sessions/web/sock:/sock:z
+Volume=/data/rawrrness/data/sessions/web/relay:/relay:z
 Volume=/data/rawrrness/data/tls:/tls:ro,z
 Environment="LLM_PORTS="
 Environment="PUBLISH=18000:4096 18001:3000"

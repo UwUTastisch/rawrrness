@@ -5,7 +5,7 @@ mkdir   /data/rawrrness/data/sessions/tests/config/skills/rawrr
 mkdir   /data/rawrrness/data/sessions/tests/runtime
 mkdir   /data/rawrrness/data/sessions/tests/home
 mkdir   /data/rawrrness/data/sessions/tests/work
-mkdir   /data/rawrrness/data/sessions/tests/sock
+mkdir   /data/rawrrness/data/sessions/tests/relay
 mkdir   /data/rawrrness/data/sessions/tests/etc-opencode
 mkdir!  /data/rawrrness/data/projects/demo/shared/head/tests
 write   /data/rawrrness/data/sessions/tests/session.env (374 bytes, 600)
@@ -16,8 +16,8 @@ run     git init --quiet --bare /data/rawrrness/data/sessions/tests/audit.git
 write   /data/rawrrness/data/projects/demo/shared/head/tests/TASK.md (17 bytes, 644)
 run     git init --quiet --bare /data/rawrrness/data/projects/demo/shared/head/tests/outbox.git
 write   /home/rawrr/.config/systemd/user/rawrr-head-tests.slice (199 bytes, 644)
-write   /data/rawrrness/data/quadlet/rawrr-tests.container (2047 bytes, 644)
-write   /data/rawrrness/data/quadlet/rawrr-tests-fwd.container (656 bytes, 644)
+write   /data/rawrrness/data/quadlet/rawrr-tests.container (2054 bytes, 644)
+write   /data/rawrrness/data/quadlet/rawrr-tests-fwd.container (658 bytes, 644)
 run     systemctl --user daemon-reload
 run     systemctl --user start rawrr-tests.service
 
@@ -92,7 +92,7 @@ Volume=/data/rawrrness/data/sessions/tests/home:/root:Z
 Volume=/data/rawrrness/data/sessions/tests/config:/root/.config/opencode:Z
 Volume=/data/rawrrness/data/sessions/tests/runtime:/root/.local/share/opencode:Z
 Volume=/data/rawrrness/data/sessions/tests/work:/workspace:Z
-Volume=/data/rawrrness/data/sessions/tests/sock:/run/rawrr:z
+Volume=/data/rawrrness/data/sessions/tests/relay:/run/rawrr/relay:z
 Volume=/data/rawrrness/data/sessions/tests/etc-opencode:/etc/opencode:ro,Z
 Volume=/data/rawrrness/data/projects/demo/shared/head/tests:/shared:z
 Volume=/data/rawrrness/skills:/root/.config/opencode/skills/rawrr:ro,z
@@ -143,7 +143,7 @@ PidsLimit=64
 Memory=64m
 Network=pasta:-T,8080,-T,9000
 PublishPort=192.0.2.10:18000:18000
-Volume=/data/rawrrness/data/sessions/tests/sock:/sock:z
+Volume=/data/rawrrness/data/sessions/tests/relay:/relay:z
 Volume=/data/rawrrness/data/tls:/tls:ro,z
 Environment="LLM_PORTS=8080 9000"
 Environment="PUBLISH=18000:4096"

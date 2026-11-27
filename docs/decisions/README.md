@@ -17,3 +17,4 @@
 | 0013 | [Kubernetes is out of scope](0013-kubernetes-out-of-scope.md) |
 | 0014 | [License: GPL-3.0-or-later](0014-license-gpl-3.md) |
 | 0015 | [Child tasks as files in the shared folder](0015-child-tasks-as-files.md) |
+| 0016 | [Relay sockets and the spawn mailbox in separate folders](0016-relay-and-spawn-folders.md) |

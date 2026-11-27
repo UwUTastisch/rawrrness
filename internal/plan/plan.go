@@ -103,10 +103,13 @@ func Volumes(p Paths, s attr.Session) []Volume {
 		{filepath.Join(dir, "config"), "/root/.config/opencode", "Z"},
 		{filepath.Join(dir, "runtime"), "/root/.local/share/opencode", "Z"},
 		{filepath.Join(dir, "work"), "/workspace", "Z"},
-		{filepath.Join(dir, "sock"), "/run/rawrr", "z"},
+		{filepath.Join(dir, "relay"), "/run/rawrr/relay", "z"},
 		{filepath.Join(dir, "etc-opencode"), "/etc/opencode", "ro,Z"},
 		{p.SharedDir(s), "/shared", "z"},
 		{p.Skills, "/root/.config/opencode/skills/rawrr", "ro,z"},
+	}
+	if s.IsHead() {
+		v = append(v, Volume{filepath.Join(dir, "spawn"), "/run/rawrr/spawn", "Z"})
 	}
 	switch s.Attrs["repo"] {
 	case "ro":
@@ -148,11 +151,11 @@ func New(in NewInput) []Step {
 
 	steps = append(steps, Step{Op: MkDirNew, Path: dir, Mode: 0o700})
 	for _, sub := range []string{"config", "config/skills", "config/skills/rawrr", "runtime", "home", "work",
-		"sock", "etc-opencode"} {
+		"relay", "etc-opencode"} {
 		steps = append(steps, Step{Op: MkDir, Path: filepath.Join(dir, sub), Mode: 0o700})
 	}
 	if s.IsHead() {
-		for _, sub := range []string{"sock/drafts", "sock/requests", "sock/responses"} {
+		for _, sub := range []string{"spawn", "spawn/drafts", "spawn/requests", "spawn/responses"} {
 			steps = append(steps, Step{Op: MkDir, Path: filepath.Join(dir, sub), Mode: 0o700})
 		}
 	}
@@ -207,7 +210,7 @@ func sessionView(in NewInput) render.Session {
 		Bin:         p.Bin,
 		PublishAddr: s.Addr,
 		Published:   s.Published,
-		SockDir:     filepath.Join(dir, "sock"),
+		RelayDir:    filepath.Join(dir, "relay"),
 		TLSDir:      filepath.Join(p.Data, "tls"),
 	}
 	if s.Parent != "" {

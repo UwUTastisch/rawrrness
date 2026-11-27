@@ -44,9 +44,9 @@ bin/rawrr shell t1 git -C /workspace/demo status                 # the cloned pr
 
 ```bash
 bin/rawrr new --name lead --project demo --spawn 1 --memory 4G --yes
-bin/rawrr shell lead bash -c 'echo "{\"name\":\"kid\",\"memory\":\"1G\",\"task\":\"Say hello in /shared/hello.txt\"}" > /run/rawrr/drafts/r.json && mv /run/rawrr/drafts/r.json /run/rawrr/requests/'
+bin/rawrr shell lead bash -c 'echo "{\"name\":\"kid\",\"memory\":\"1G\",\"task\":\"Say hello in /shared/hello.txt\"}" > /run/rawrr/spawn/drafts/r.json && mv /run/rawrr/spawn/drafts/r.json /run/rawrr/spawn/requests/'
 sleep 5
-bin/rawrr shell lead cat /run/rawrr/responses/r.json    # {"ok": true, "id": "kid", ...}
+bin/rawrr shell lead cat /run/rawrr/spawn/responses/r.json    # {"ok": true, "id": "kid", ...}
 bin/rawrr ls                                            # kid, parent lead
 bin/rawrr shell lead ls /shared/kid                     # TASK.md, outbox.git, later RESULT.md
 ```

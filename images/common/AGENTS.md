@@ -22,7 +22,8 @@ surroundings. Your task comes from the prompt or from `/shared/TASK.md`, not fro
 | `/srv/repo.git` | the project's main repo | read-only (top-level sessions: read-write) |
 | `~/.config/opencode/skills/rawrr` | static skills, the same for every session | read-only |
 | `~/.config/opencode/skills/<name>` | your own skills | read-write |
-| `/run/rawrr` | relay sockets; for heads also `drafts/`, `requests/`, `responses/` | don't touch the sockets |
+| `/run/rawrr/relay` | sockets that carry the model servers and the web UI | don't touch |
+| `/run/rawrr/spawn` | heads only: the mailbox for starting children (`drafts/`, `requests/`, `responses/`) | read-write |
 
 Everything in these folders survives restarts.
 
@@ -49,10 +50,10 @@ to your outbox, and anything that is still open.
 
 ## Starting child sessions (heads only)
 
-If `/run/rawrr/requests` exists, you may start child sessions. The skill `rawrr-swarm` explains
+If `/run/rawrr/spawn/requests` exists, you may start child sessions. The skill `rawrr-swarm` explains
 how to split work. The mechanics:
 
-1. Write a JSON file to `/run/rawrr/drafts/`, then `mv` it into `/run/rawrr/requests/` (the
+1. Write a JSON file to `/run/rawrr/spawn/drafts/`, then `mv` it into `/run/rawrr/spawn/requests/` (the
    broker reads every file in `requests/` at once, so never write there directly):
 
    ```json
@@ -65,7 +66,7 @@ how to split work. The mechanics:
    The models you can choose from (the same as in your own model list):
    `jq -r '.providers | to_entries[] | .key as $p | .value.models | keys[] | "\($p)/\(.)"' ~/.config/opencode/opencode.json`
    Leave them out to get sensible defaults.
-2. Wait for `/run/rawrr/responses/<same file name>`: `{"ok": true, "id": "tests", "shared":
+2. Wait for `/run/rawrr/spawn/responses/<same file name>`: `{"ok": true, "id": "tests", "shared":
    "/shared/tests"}` or `{"ok": false, "error": "..."}`. An error names the attribute and the
    reason; change the request instead of sending the same one again.
 3. Watch `/shared/<id>/RESULT.md` (done) or `/shared/<id>/RESULT.failed.md` and

@@ -8,11 +8,12 @@ mkdir   /data/rawrrness/data/sessions/head/config/skills/rawrr
 mkdir   /data/rawrrness/data/sessions/head/runtime
 mkdir   /data/rawrrness/data/sessions/head/home
 mkdir   /data/rawrrness/data/sessions/head/work
-mkdir   /data/rawrrness/data/sessions/head/sock
+mkdir   /data/rawrrness/data/sessions/head/relay
 mkdir   /data/rawrrness/data/sessions/head/etc-opencode
-mkdir   /data/rawrrness/data/sessions/head/sock/drafts
-mkdir   /data/rawrrness/data/sessions/head/sock/requests
-mkdir   /data/rawrrness/data/sessions/head/sock/responses
+mkdir   /data/rawrrness/data/sessions/head/spawn
+mkdir   /data/rawrrness/data/sessions/head/spawn/drafts
+mkdir   /data/rawrrness/data/sessions/head/spawn/requests
+mkdir   /data/rawrrness/data/sessions/head/spawn/responses
 mkdir!  /data/rawrrness/data/projects/demo/shared/head
 write   /data/rawrrness/data/sessions/head/session.env (364 bytes, 600)
 write   /data/rawrrness/data/sessions/head/secret.env (49 bytes, 600)
@@ -20,8 +21,8 @@ write   /data/rawrrness/data/sessions/head/etc-opencode/opencode.json (74 bytes,
 write   /data/rawrrness/data/sessions/head/config/AGENTS.md (9 bytes, 644)
 run     git init --quiet --bare /data/rawrrness/data/sessions/head/audit.git
 write   /home/rawrr/.config/systemd/user/rawrr-head.slice (197 bytes, 644)
-write   /data/rawrrness/data/quadlet/rawrr-head.container (1808 bytes, 644)
-write   /data/rawrrness/data/quadlet/rawrr-head-fwd.container (645 bytes, 644)
+write   /data/rawrrness/data/quadlet/rawrr-head.container (1882 bytes, 644)
+write   /data/rawrrness/data/quadlet/rawrr-head-fwd.container (647 bytes, 644)
 run     systemctl --user daemon-reload
 run     systemctl --user enable --now rawrr-broker@head.path
 run     systemctl --user start rawrr-head.service
@@ -92,10 +93,11 @@ Volume=/data/rawrrness/data/sessions/head/home:/root:Z
 Volume=/data/rawrrness/data/sessions/head/config:/root/.config/opencode:Z
 Volume=/data/rawrrness/data/sessions/head/runtime:/root/.local/share/opencode:Z
 Volume=/data/rawrrness/data/sessions/head/work:/workspace:Z
-Volume=/data/rawrrness/data/sessions/head/sock:/run/rawrr:z
+Volume=/data/rawrrness/data/sessions/head/relay:/run/rawrr/relay:z
 Volume=/data/rawrrness/data/sessions/head/etc-opencode:/etc/opencode:ro,Z
 Volume=/data/rawrrness/data/projects/demo/shared/head:/shared:z
 Volume=/data/rawrrness/skills:/root/.config/opencode/skills/rawrr:ro,z
+Volume=/data/rawrrness/data/sessions/head/spawn:/run/rawrr/spawn:Z
 Volume=/data/rawrrness/data/projects/demo/repo.git:/srv/repo.git:z
 Environment="RAWRR_ID=head"
 Environment="RAWRR_PROJECT=demo"
@@ -140,7 +142,7 @@ PidsLimit=64
 Memory=64m
 Network=pasta:-T,8080,-T,9000
 PublishPort=192.0.2.10:18000:18000
-Volume=/data/rawrrness/data/sessions/head/sock:/sock:z
+Volume=/data/rawrrness/data/sessions/head/relay:/relay:z
 Volume=/data/rawrrness/data/tls:/tls:ro,z
 Environment="LLM_PORTS=8080 9000"
 Environment="PUBLISH=18000:4096"

@@ -10,7 +10,7 @@ mkdir   /home/rawrr/.config/containers/systemd
 symlink /home/rawrr/.config/containers/systemd/rawrrness -> /data/rawrrness/data/quadlet
 mkdir   /home/rawrr/.config/systemd/user
 write   /home/rawrr/.config/systemd/user/rawrr.slice (170 bytes, 644)
-write   /home/rawrr/.config/systemd/user/rawrr-broker@.path (247 bytes, 644)
+write   /home/rawrr/.config/systemd/user/rawrr-broker@.path (248 bytes, 644)
 write   /home/rawrr/.config/systemd/user/rawrr-broker@.service (235 bytes, 644)
 run     systemctl --user daemon-reload
 
@@ -36,7 +36,7 @@ TasksMax=8192
 Description=rawrr broker trigger for session %i
 
 [Path]
-DirectoryNotEmpty=/data/rawrrness/data/sessions/%i/sock/requests
+DirectoryNotEmpty=/data/rawrrness/data/sessions/%i/spawn/requests
 
 [Install]
 WantedBy=default.target

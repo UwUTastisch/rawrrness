@@ -17,7 +17,7 @@ Network={{.ForwarderNetwork}}
 {{- range .Published}}
 PublishPort={{$.PublishAddr}}:{{.Outer}}:{{.Outer}}
 {{- end}}
-Volume={{esc .SockDir}}:/sock:z
+Volume={{esc .RelayDir}}:/relay:z
 Volume={{esc .TLSDir}}:/tls:ro,z
 Environment="LLM_PORTS={{.ForwardLLM}}"
 Environment="PUBLISH={{.PublishMap}}"

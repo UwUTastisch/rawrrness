@@ -5,7 +5,7 @@ description: Split a task across child sessions as a rawrrness head - when to sp
 
 # Running a swarm as a head
 
-Use this only if `/run/rawrr/requests` exists (you are a head). The request format is in
+Use this only if `/run/rawrr/spawn/requests` exists (you are a head). The request format is in
 `~/.config/opencode/AGENTS.md`, section "Starting child sessions".
 
 ## Decide whether to spawn

@@ -18,14 +18,14 @@ One page on how rawrrness fits together. The *why* behind each part is in `docs/
  you ── rawrr new (wizard/flags) ─┐
                                   ├─> rawrr (Go) ── parse ─> policy ─> plan ─> apply
  head session ── request file ────┘        pure:  attr · policy · plan · render
-   (data/sessions/<id>/sock/requests/)     side effects: state · apply · broker
+   (data/sessions/<id>/spawn/requests/)     side effects: state · apply · broker
                                                         │
                        writes units, folders, slices ◄──┘
                                                         │
             systemd --user (Quadlet) runs per session:  ▼
      ┌──────────────── pool slice (cgroup) ─────────────────────────┐
      │  rawrr-<id>-fwd  forwarder: pasta -T <LLM ports>, TLS ports   │
-     │        ▲ unix sockets in data/sessions/<id>/sock              │
+     │        ▲ unix sockets in data/sessions/<id>/relay             │
      │  rawrr-<id>      session: --network none, opencode serve      │
      │  child slices …  (nested, share the pool)                     │
      └───────────────────────────────────────────────────────────────┘
@@ -81,7 +81,8 @@ rawrrness/                       the repo, e.g. on the data disk (/data/rawrrnes
    │  ├─ home/     → /root                     the rest of home
    │  ├─ work/     → /workspace                private; the project is cloned here
    │  ├─ etc-opencode/ → /etc/opencode (ro)    enforced settings, loaded last
-   │  ├─ sock/     → /run/rawrr                relay sockets; heads: drafts/ requests/ responses/
+   │  ├─ relay/    → /run/rawrr/relay          sockets to the forwarder (models in, web UI out)
+   │  ├─ spawn/    → /run/rawrr/spawn          heads only: mailbox drafts/ requests/ responses/
    │  └─ audit.git                             snapshots of config/ at every start and stop
    ├─ projects/<p>/
    │  ├─ repo.git/               main repo: read-write for top-level sessions, read-only for children

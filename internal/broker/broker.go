@@ -41,10 +41,10 @@ type Response struct {
 
 var fileName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`)
 
-// Serve handles every entry in sockDir/requests: reads it, deletes it, calls handle and
+// Serve handles every entry in dir/requests (a head's spawn mailbox): reads it, deletes it, calls handle and
 // writes the response. It returns once the folder is empty, so the .path unit stops firing.
-func Serve(sockDir string, handle func(Request) Response) error {
-	root, err := os.OpenRoot(sockDir)
+func Serve(dir string, handle func(Request) Response) error {
+	root, err := os.OpenRoot(dir)
 	if err != nil {
 		return err
 	}
@@ -66,7 +66,7 @@ func Serve(sockDir string, handle func(Request) Response) error {
 			if req.Err == nil {
 				resp = handle(req)
 			}
-			if err := respond(root, sockDir, name, resp); err != nil {
+			if err := respond(root, dir, name, resp); err != nil {
 				return fmt.Errorf("respond to %s: %w", name, err)
 			}
 		}
@@ -198,7 +198,7 @@ func scalar(v json.RawMessage) (string, error) {
 
 // respond writes responses/<stem>.json: first to a hidden temp file, then renamed into place,
 // so a head never reads half a response.
-func respond(root *os.Root, sockDir, name string, resp Response) error {
+func respond(root *os.Root, dir, name string, resp Response) error {
 	stem := strings.TrimSuffix(name, ".json")
 	tmp := "responses/." + stem + "." + strconv.Itoa(os.Getpid()) + ".tmp"
 	root.Remove(tmp)
@@ -217,7 +217,7 @@ func respond(root *os.Root, sockDir, name string, resp Response) error {
 	}
 	// rename(2) resolves both names at once: if an agent swapped responses/ for a link,
 	// the temp file isn't found there and nothing is written outside.
-	return os.Rename(filepath.Join(sockDir, tmp), filepath.Join(sockDir, "responses", stem+".json"))
+	return os.Rename(filepath.Join(dir, tmp), filepath.Join(dir, "responses", stem+".json"))
 }
 
 func errString(err error) string {

@@ -458,8 +458,8 @@ func cmdServeBroker(st state.Store, args []string) error {
 	// or the .path unit fires again and again.
 	parent, perr := st.Session(id)
 	cfg, cerr := st.Config()
-	sock := filepath.Join(st.Paths.SessionDir(id), "sock")
-	return broker.Serve(sock, func(r broker.Request) broker.Response {
+	mailbox := filepath.Join(st.Paths.SessionDir(id), "spawn")
+	return broker.Serve(mailbox, func(r broker.Request) broker.Response {
 		if perr != nil || cerr != nil {
 			fmt.Println("broker can't run:", errors.Join(perr, cerr))
 			return broker.Response{Error: "the host can't create sessions right now; tell the owner"}

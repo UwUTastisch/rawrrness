@@ -6,13 +6,13 @@ set -euo pipefail
 
 log() { echo "[rawrr-entrypoint] $*" >&2; }
 
-# Model servers: 127.0.0.1:<port> -> /run/rawrr/llm-<port>.sock -> forwarder -> host.
+# Model servers: 127.0.0.1:<port> -> /run/rawrr/relay/llm-<port>.sock -> forwarder -> host.
 for port in ${RAWRR_RELAYS:-}; do
-  socat "TCP-LISTEN:${port},bind=127.0.0.1,fork,reuseaddr" "UNIX-CONNECT:/run/rawrr/llm-${port}.sock" &
+  socat "TCP-LISTEN:${port},bind=127.0.0.1,fork,reuseaddr" "UNIX-CONNECT:/run/rawrr/relay/llm-${port}.sock" &
 done
-# Published ports: forwarder -> /run/rawrr/port-<port>.sock -> 127.0.0.1:<port>.
+# Published ports: forwarder -> /run/rawrr/relay/port-<port>.sock -> 127.0.0.1:<port>.
 for port in ${RAWRR_PORTS:-}; do
-  socat "UNIX-LISTEN:/run/rawrr/port-${port}.sock,fork,mode=660,unlink-early" "TCP:127.0.0.1:${port}" &
+  socat "UNIX-LISTEN:/run/rawrr/relay/port-${port}.sock,fork,mode=660,unlink-early" "TCP:127.0.0.1:${port}" &
 done
 
 servers=()

@@ -41,7 +41,7 @@ type Session struct {
 	ForwarderNetwork string
 	PublishAddr      string
 	Published        []attr.Published
-	SockDir          string
+	RelayDir         string
 	TLSDir           string
 	ForwardLLM       string // "8080 9000"
 	PublishMap       string // "18001:4096 18002:3000"

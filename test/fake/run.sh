@@ -37,7 +37,7 @@ check "wizard session publishes two ports" grep -q 'PUBLISHED="4096:18001 3000:1
 check "refuses a second session with the same name" bash -c "! '$R' new --name head --yes"
 check "refuses memory above TOP_MEMORY" bash -c "! '$R' new --name big --memory 64G --yes"
 
-SOCK="$DATA/sessions/head/sock"
+SOCK="$DATA/sessions/head/spawn"
 echo '{"name":"kid","memory":"1G","task":"Write tests."}' > "$SOCK/drafts/a.json"
 mv "$SOCK/drafts/a.json" "$SOCK/requests/a.json"
 echo '{"name":"greedy","memory":"8G"}' > "$SOCK/requests/b.json"
@@ -50,6 +50,7 @@ check "requests/ is empty" bash -c "[ -z \"\$(ls -A '$SOCK/requests')\" ]"
 check "kid's task is in its shared folder" test -f "$DATA/projects/demo/shared/head/kid/TASK.md"
 check "kid has an outbox" test -d "$DATA/projects/demo/shared/head/kid/outbox.git"
 check "kid's slice is nested in head's" test -f "$XDG_CONFIG_HOME/systemd/user/rawrr-head-kid.slice"
+check "the forwarder doesn't see the mailbox" bash -c "! grep -q spawn '$DATA/quadlet/rawrr-head-fwd.container'"
 check "kid gets the main repo read-only" grep -q 'repo.git:/srv/repo.git:ro,z' "$DATA/quadlet/rawrr-kid.container"
 
 check "prestart accepts kid" "$R" prestart kid

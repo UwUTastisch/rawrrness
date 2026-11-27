@@ -99,7 +99,10 @@ func cmdNew(st state.Store, args []string) error {
 		}
 	})
 	in := bufio.NewReader(os.Stdin)
-	models, _ := state.Models(cfg.LLMPorts)
+	models, errs := state.Models(cfg.LLMPorts)
+	for _, err := range errs {
+		fmt.Printf("Warning: %v. Sessions skip it, and their web UI starts about 10 s later.\n", err)
+	}
 	var refs []string
 	for _, m := range models {
 		refs = append(refs, m.Ref)

@@ -7,7 +7,9 @@ set -euo pipefail
 # id=baseURL pairs, comma-separated. The id becomes the provider ID in opencode.
 LLM_SERVERS="${LLM_SERVERS:?set by entrypoint.sh}"
 OUT_CONFIG="${OUT_CONFIG:-/root/.config/opencode/opencode.json}"
-WAIT_SECS="${LLM_WAIT_SECS:-60}"        # how long to wait for a server that is still loading
+# How long to wait per server. opencode starts only after discovery, so a server that is down
+# delays the web UI by this much; one that is still loading its model gets this long to finish.
+WAIT_SECS="${LLM_WAIT_SECS:-10}"
 DEFAULT_OUTPUT_LIMIT="${DEFAULT_OUTPUT_LIMIT:-32768}"
 DEFAULT_CONTEXT="${DEFAULT_CONTEXT:-131072}"
 

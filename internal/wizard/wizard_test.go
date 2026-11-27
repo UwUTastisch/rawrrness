@@ -34,7 +34,7 @@ func TestRunTakesDefaults(t *testing.T) {
 
 func TestRunRetriesAndSkips(t *testing.T) {
 	// bad name, good name, project, os=debian then arch, network none (so no ports question), rest default
-	in := "Bad-Name\nhead\nproj\ndebian\narch\nnone\n" + strings.Repeat("\n", len(attr.Table))
+	in := "Bad-Name\nhead\nproj\n\ndebian\narch\nnone\n" + strings.Repeat("\n", len(attr.Table))
 	var out strings.Builder
 	a, err := Run(rd(in), &out, defaults(), "demo")
 	if err != nil {
@@ -66,3 +66,4 @@ func TestConfirm(t *testing.T) {
 }
 
 func rd(s string) *bufio.Reader { return bufio.NewReader(strings.NewReader(s)) }
+

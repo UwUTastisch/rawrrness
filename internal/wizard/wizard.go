@@ -63,6 +63,7 @@ func Run(r *bufio.Reader, out io.Writer, defaults attr.Set, defaultProject strin
 	if err != nil {
 		return a, err
 	}
+	fmt.Fprintln(out, "Sessions in one project share its main git repo (a new name starts an empty one).")
 	a.Project, err = ask("Project", defaultProject, func(s string) (string, error) { return s, attr.CheckProject(s) })
 	if err != nil {
 		return a, err

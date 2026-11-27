@@ -62,6 +62,8 @@ type Row struct {
 
 // Table is the single list of attributes. Order is the order of the wizard and of session.env.
 var Table = []Row{
+	{Key: "repo", Class: Narrow, Kind: Enum, Values: []string{"none", "ro", "rw"}, Default: "rw", BrokerMax: "ro",
+		Help: "access to the project's main git repo; children get at most ro"},
 	{Key: "os", Class: Free, Kind: Enum, Values: []string{"arch", "ubuntu", "fedora"}, Default: "fedora",
 		Help: "container image"},
 	{Key: "network", Class: Narrow, Kind: Enum, Values: []string{"none", "llm", "open"}, Default: "llm",
@@ -74,8 +76,6 @@ var Table = []Row{
 		Help: "processes for this session and everything it starts"},
 	{Key: "ports", Class: Pool, Kind: Ports, Default: "",
 		Help: "extra ports inside the session to publish with TLS (the web UI is always published)"},
-	{Key: "repo", Class: Narrow, Kind: Enum, Values: []string{"none", "ro", "rw"}, Default: "rw", BrokerMax: "ro",
-		Help: "access to the project's main repo; children get at most ro"},
 	{Key: "spawn", Class: Narrow, Kind: Int, Default: "0", Strict: true,
 		Help: "levels of child sessions this session may start (0 = none)"},
 	{Key: "children", Class: Narrow, Kind: Int, Default: "4",

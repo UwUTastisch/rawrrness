@@ -31,7 +31,7 @@ sed -i 's/^LLM_PORTS=.*/LLM_PORTS=8080 9000/; s/^PUBLISH_ADDR=.*/PUBLISH_ADDR=19
 check "setup" "$R" setup
 check "quadlet folder linked" test -L "$XDG_CONFIG_HOME/containers/systemd/rawrrness"
 check "head from flags" "$R" new --name head --project demo --spawn 1 --memory 4G --os arch --yes
-printf 'web\ndemo\nubuntu\nopen\n\n\n\n3000\nnone\n\n\n\n\ny\n' | "$R" new >/dev/null \
+printf 'web\ndemo\nnone\nubuntu\nopen\n\n\n\n3000\n\n\n\n\ny\n' | "$R" new >/dev/null \
   && ok "session from the wizard" || bad "session from the wizard"
 check "wizard session publishes two ports" grep -q 'PUBLISHED="4096:18001 3000:18002"' "$DATA/sessions/web/session.env"
 check "refuses a second session with the same name" bash -c "! '$R' new --name head --yes"

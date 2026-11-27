@@ -28,7 +28,7 @@ type Config struct {
 func ConfigFromEnv(env map[string]string) (Config, error) {
 	var errs []error
 	c := Config{PublishAddr: env["PUBLISH_ADDR"], Defaults: attr.Set{}}
-	for _, f := range strings.Fields(env["LLM_PORTS"]) {
+	for _, f := range strings.FieldsFunc(env["LLM_PORTS"], func(c rune) bool { return c == ',' || c == ' ' }) {
 		p, err := strconv.Atoi(f)
 		if err != nil || p < 1 || p > 65535 {
 			errs = append(errs, fmt.Errorf("LLM_PORTS: %q is not a port", f))

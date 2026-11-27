@@ -19,6 +19,16 @@ func testConfig(t *testing.T) Config {
 	return cfg
 }
 
+func TestConfigFromEnvLLMPorts(t *testing.T) {
+	for _, in := range []string{"7000 9000", "7000,9000", "7000, 9000"} {
+		cfg, err := ConfigFromEnv(map[string]string{"LLM_PORTS": in, "PORT_RANGE": "18000-18099",
+			"TOP_MEMORY": "6G", "TOP_PIDS": "1"})
+		if err != nil || len(cfg.LLMPorts) != 2 || cfg.LLMPorts[0] != 7000 || cfg.LLMPorts[1] != 9000 {
+			t.Errorf("LLM_PORTS=%q: got %v, %v", in, cfg.LLMPorts, err)
+		}
+	}
+}
+
 func TestConfigFromEnvRejects(t *testing.T) {
 	tests := []map[string]string{
 		{"LLM_PORTS": "80x", "PORT_RANGE": "18000-18099", "TOP_MEMORY": "6G", "TOP_PIDS": "1"},

@@ -1,0 +1,17 @@
+# Session image: Ubuntu LTS. Built with `make images` from the images/ folder.
+FROM docker.io/library/ubuntu:24.04
+
+RUN apt-get update && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      bash ca-certificates curl diffutils findutils git jq less make procps \
+      python3 ripgrep socat tar gzip unzip \
+    && rm -rf /var/lib/apt/lists/*
+
+ARG OPENCODE_VERSION=
+COPY common/install-opencode.sh /usr/local/lib/rawrr/
+RUN /usr/local/lib/rawrr/install-opencode.sh
+
+COPY --chmod=755 common/entrypoint.sh common/discover-models.sh /usr/local/lib/rawrr/
+ENV HOME=/root TMPDIR=/tmp
+WORKDIR /workspace
+ENTRYPOINT ["/usr/local/lib/rawrr/entrypoint.sh"]

@@ -1,0 +1,17 @@
+# Session image: Arch Linux. Built with `make images` from the images/ folder.
+FROM docker.io/library/archlinux:latest
+
+RUN pacman -Syu --noconfirm && \
+    pacman -S --noconfirm --needed \
+      bash ca-certificates curl diffutils findutils git jq less make procps-ng \
+      python ripgrep socat tar gzip unzip \
+    && pacman -Scc --noconfirm
+
+ARG OPENCODE_VERSION=
+COPY common/install-opencode.sh /usr/local/lib/rawrr/
+RUN /usr/local/lib/rawrr/install-opencode.sh
+
+COPY --chmod=755 common/entrypoint.sh common/discover-models.sh /usr/local/lib/rawrr/
+ENV HOME=/root TMPDIR=/tmp
+WORKDIR /workspace
+ENTRYPOINT ["/usr/local/lib/rawrr/entrypoint.sh"]

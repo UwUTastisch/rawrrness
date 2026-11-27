@@ -1,0 +1,9 @@
+run?    systemctl --user stop rawrr-head.service rawrr-head-fwd.service
+run?    systemctl --user disable --now rawrr-broker@head.path
+delete  /data/rawrrness/data/quadlet/rawrr-head.container
+delete  /data/rawrrness/data/quadlet/rawrr-head-fwd.container
+delete  /home/rawrr/.config/systemd/user/rawrr-head.slice
+run     systemctl --user daemon-reload
+mkdir   /data/rawrrness/data/removed
+move    /data/rawrrness/data/sessions/head -> /data/rawrrness/data/removed/head-20260101-000000
+move    /data/rawrrness/data/projects/demo/shared/head -> /data/rawrrness/data/removed/head-20260101-000000/shared

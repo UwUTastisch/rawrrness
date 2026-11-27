@@ -1,0 +1,16 @@
+# Session image: Fedora. Built with `make images` from the images/ folder.
+FROM registry.fedoraproject.org/fedora:42
+
+RUN dnf install -y --setopt=install_weak_deps=False \
+      bash ca-certificates curl diffutils findutils git-core jq less make procps-ng \
+      python3 ripgrep socat tar gzip unzip which \
+    && dnf clean all
+
+ARG OPENCODE_VERSION=
+COPY common/install-opencode.sh /usr/local/lib/rawrr/
+RUN /usr/local/lib/rawrr/install-opencode.sh
+
+COPY --chmod=755 common/entrypoint.sh common/discover-models.sh /usr/local/lib/rawrr/
+ENV HOME=/root TMPDIR=/tmp
+WORKDIR /workspace
+ENTRYPOINT ["/usr/local/lib/rawrr/entrypoint.sh"]

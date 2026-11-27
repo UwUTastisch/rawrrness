@@ -1,0 +1,8 @@
+# All runtime state (decision 0008).
+/data/
+
+# Your host settings; the example is tracked.
+/config/defaults.env
+
+# Build output.
+/bin/

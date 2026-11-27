@@ -1,0 +1,118 @@
+#cloud-config
+# rawrrness host - headless Fedora, rendered by tested-host-vm/proxmox/create-vm.sh.
+# Placeholders @...@ are filled in by the script; never commit a rendered copy.
+#
+# Users:
+#   admin - you: SSH key login, sudo WITH password
+#   rawrr - runs all sessions: no sudo, no SSH, password only for Cockpit
+# Model servers are not part of this host: they arrive via SSH reverse tunnels on 127.0.0.1.
+
+hostname: rawrr-host
+fqdn: rawrr-host
+ssh_pwauth: false
+disable_root: true
+
+users:
+  - name: admin
+    groups: [wheel]
+    sudo: "ALL=(ALL) ALL"
+    shell: /bin/bash
+    lock_passwd: false
+    hashed_passwd: "@ADMIN_PASSWORD_HASH@"
+    ssh_authorized_keys:
+@SSH_KEYS@
+  - name: rawrr
+    groups: [dialout]
+    shell: /bin/bash
+    lock_passwd: false
+    hashed_passwd: "@RAWRR_PASSWORD_HASH@"
+
+package_update: true
+package_upgrade: true
+package_reboot_if_required: true
+
+packages:
+  - qemu-guest-agent
+  - podman
+  - passt
+  - git
+  - jq
+  - golang                       # builds rawrr; not needed at runtime
+  - python3                      # host checks in test/host/
+  - make
+  - cockpit
+  - cockpit-podman
+  - firewalld
+  - policycoreutils-python-utils # semanage, for the /data storage label
+  - dnf5-plugin-automatic        # unattended security updates
+
+write_files:
+  - path: /usr/local/sbin/setup-data-disk.sh
+    permissions: "0755"
+    content: |
+      #!/usr/bin/env bash
+      # Formats the data disk only if it has no filesystem yet, then mounts it on /data.
+      set -euo pipefail
+      DISK="/dev/sdb"
+      blkid "$DISK" >/dev/null || mkfs.ext4 -L rawrr-data "$DISK"
+      mkdir -p /data
+      UUID="$(blkid -s UUID -o value "$DISK")"
+      grep -q "$UUID" /etc/fstab || echo "UUID=$UUID /data ext4 defaults,noatime,nodev,nosuid 0 2" >> /etc/fstab
+      systemctl daemon-reload
+      mount -a
+      install -d -o rawrr -g rawrr -m 0750 /data/rawrrness /data/containers/rawrr
+
+  - path: /etc/ssh/sshd_config.d/40-rawrr-host.conf
+    permissions: "0600"
+    content: |
+      PermitRootLogin no
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      AllowUsers admin
+      X11Forwarding no
+      AllowAgentForwarding no
+
+  - path: /etc/dnf/dnf5-plugins/automatic.conf
+    permissions: "0644"
+    content: |
+      [commands]
+      upgrade_type = security
+      apply_updates = True
+      reboot = never
+
+  - path: /home/rawrr/.config/containers/storage.conf
+    owner: rawrr:rawrr
+    permissions: "0644"
+    defer: true
+    content: |
+      [storage]
+      driver = "overlay"
+      graphroot = "/data/containers/rawrr/storage"
+
+  - path: /home/rawrr/.config/containers/containers.conf
+    owner: rawrr:rawrr
+    permissions: "0644"
+    defer: true
+    content: |
+      [engine]
+      cgroup_manager = "systemd"
+      events_logger = "journald"
+
+runcmd:
+  - /usr/local/sbin/setup-data-disk.sh
+  # container storage on /data needs the same SELinux label as the default location
+  - semanage fcontext -a -e /home/rawrr/.local/share/containers /data/containers/rawrr
+  - restorecon -R /data/containers/rawrr
+  - chown -R rawrr:rawrr /home/rawrr/.config
+  # let containers use devices that rawrr explicitly passes in (e.g. /dev/ttyACM0)
+  - setsebool -P container_use_devices on
+  - loginctl enable-linger rawrr
+  - systemctl enable --now qemu-guest-agent firewalld cockpit.socket dnf5-automatic.timer
+  - systemctl reload sshd
+  # firewall: SSH, Cockpit, and the range rawrr publishes session ports in
+  - firewall-cmd --permanent --add-service=ssh
+  - firewall-cmd --permanent --add-service=cockpit
+  - firewall-cmd --permanent --add-port=18000-18099/tcp
+  - firewall-cmd --reload
+
+final_message: "rawrrness host ready. Next: tested-host-vm/README.md, 'After the first boot'."

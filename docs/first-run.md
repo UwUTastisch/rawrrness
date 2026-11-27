@@ -62,7 +62,9 @@ The tested VM sets this up through cloud-init. On another host, once:
 sudo dnf install cockpit cockpit-podman firewalld
 sudo systemctl enable --now cockpit.socket
 # firewalld blocks everything not listed: open ssh, Cockpit and the session ports first
-sudo firewall-offline-cmd --add-service=ssh --add-service=cockpit --add-port=18000-18099/tcp
+# (firewall-offline-cmd takes one kind of option per call)
+sudo firewall-offline-cmd --add-service=ssh --add-service=cockpit
+sudo firewall-offline-cmd --add-port=18000-18099/tcp
 sudo systemctl enable --now firewalld
 sudo firewall-cmd --list-all        # ssh, cockpit and 18000-18099/tcp listed
 ```

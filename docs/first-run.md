@@ -54,7 +54,25 @@ bin/rawrr shell lead ls /shared/kid                     # TASK.md, outbox.git, l
 Then ask `lead` through its web UI to split a small job across two children; it reads the
 `rawrr-swarm` skill and the session's AGENTS.md.
 
-## 4. Clean up
+## 4. Cockpit
+
+The tested VM sets this up through cloud-init. On another host, once:
+
+```bash
+sudo dnf install cockpit cockpit-podman firewalld
+sudo systemctl enable --now cockpit.socket
+# firewalld blocks everything not listed: open ssh, Cockpit and the session ports first
+sudo firewall-offline-cmd --add-service=ssh --add-service=cockpit --add-port=18000-18099/tcp
+sudo systemctl enable --now firewalld
+sudo firewall-cmd --list-all        # ssh, cockpit and 18000-18099/tcp listed
+```
+
+Open `https://<host>:9090` (its own self-signed certificate) and log in as the user that owns
+the sessions. Under **Podman containers**, click "Start podman" once if asked; you see each
+session and its forwarder. Under **Services**, switch to **User** to see the `rawrr-*` units.
+Cockpit's Podman page talks to your user's Podman API socket; sessions never get that socket.
+
+## 5. Clean up
 
 ```bash
 bin/rawrr diff t1                  # what the agent changed in its opencode config

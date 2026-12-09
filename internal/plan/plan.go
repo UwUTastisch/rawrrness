@@ -130,6 +130,7 @@ type NewInput struct {
 	Password      string
 	AgentsMD      string // seeded as ~/.config/opencode/AGENTS.md
 	Task          string // optional, written to the child's /shared/TASK.md
+	Import        string // optional, local repo path to clone into the new project's repo.git
 	ProjectExists bool
 	Start         bool
 }
@@ -145,8 +146,13 @@ func New(in NewInput) []Step {
 		steps = append(steps,
 			Step{Op: MkDir, Path: project, Mode: 0o700},
 			Step{Op: MkDir, Path: filepath.Join(project, "shared"), Mode: 0o700},
-			git("init", "--quiet", "--bare", "--initial-branch=main", filepath.Join(project, "repo.git")),
 		)
+		if in.Import != "" {
+			steps = append(steps, git("clone", "--quiet", "--bare", in.Import, filepath.Join(project, "repo.git")))
+		} else {
+			steps = append(steps, git("init", "--quiet", "--bare", "--initial-branch=main",
+				filepath.Join(project, "repo.git")))
+		}
 	}
 
 	steps = append(steps, Step{Op: MkDirNew, Path: dir, Mode: 0o700})

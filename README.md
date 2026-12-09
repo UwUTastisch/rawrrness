@@ -1,4 +1,4 @@
-# rawrrness
+# rawrrness - WIP - In development
 
 Isolated [opencode](https://opencode.ai) sessions in boxes — rootless Podman containers, one
 small Go binary (`rawrr`), and systemd doing the rest. Sessions can start child sessions, share

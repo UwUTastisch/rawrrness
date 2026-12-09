@@ -112,7 +112,7 @@ func checkImport(st state.Store, project string, parent *attr.Session, source st
 	if st.ProjectExists(project) {
 		return fmt.Errorf("project %q exists already; --import creates a new project, pick another --project", project)
 	}
-	if _, err := apply.Output([]string{"git", "ls-remote", source}); err != nil {
+	if _, err := apply.Output([]string{"git", "ls-remote", "--", source}); err != nil {
 		return fmt.Errorf("--import %s: %w", source, err)
 	}
 	return nil

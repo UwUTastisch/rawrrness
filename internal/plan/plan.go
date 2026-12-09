@@ -150,7 +150,7 @@ func New(in NewInput) []Step {
 		if in.Import != "" {
 			repo := filepath.Join(project, "repo.git")
 			steps = append(steps,
-				git("clone", "--quiet", "--bare", in.Import, repo),
+				git("clone", "--quiet", "--bare", "--", in.Import, repo),
 				// Forget the source: its URL may carry credentials, and repo.git/config
 				// is readable by every session of this project at /srv/repo.git. A
 				// normally created repo.git has no remote at all; this matches that.

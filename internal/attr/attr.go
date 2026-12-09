@@ -56,8 +56,13 @@ type Row struct {
 	// Strict: a child must get strictly less than its parent (Int only).
 	Strict bool
 	// Min is the smallest allowed value (Int only).
-	Min  int
-	Help string
+	Min int
+	// ChildDefault is what a child gets when its request leaves this attribute out,
+	// whatever the class rules would say. Empty: the class rules apply. Only for
+	// Free attributes: on Narrow or Pool it would silently bypass the "a child
+	// never gets more than its parent" checks.
+	ChildDefault string
+	Help         string
 }
 
 // Table is the single list of attributes. Order is the order of the wizard and of session.env.
@@ -86,6 +91,8 @@ var Table = []Row{
 		Help: "children get the same devices"},
 	{Key: "survive", Class: Free, Kind: Bool, Default: "no",
 		Help: "keep running when the parent stops"},
+	{Key: "exit-after-task", Class: Free, Kind: Bool, Default: "no", ChildDefault: "yes",
+		Help: "exit once the task's answer is on disk; a child is a one-shot worker (0015), so it defaults to yes"},
 	{Key: "model", Class: Free, Kind: Text, Default: "",
 		Help: "default model, e.g. llm-8080/qwen3 (empty: first discovered)"},
 }

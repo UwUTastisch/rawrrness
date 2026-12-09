@@ -8,7 +8,7 @@ mkdir   /data/rawrrness/data/sessions/quiet/work
 mkdir   /data/rawrrness/data/sessions/quiet/relay
 mkdir   /data/rawrrness/data/sessions/quiet/etc-opencode
 mkdir!  /data/rawrrness/data/projects/demo/shared/quiet
-write   /data/rawrrness/data/sessions/quiet/session.env (336 bytes, 600)
+write   /data/rawrrness/data/sessions/quiet/session.env (357 bytes, 600)
 write   /data/rawrrness/data/sessions/quiet/secret.env (49 bytes, 600)
 write   /data/rawrrness/data/sessions/quiet/etc-opencode/opencode.json (74 bytes, 644)
 write   /data/rawrrness/data/sessions/quiet/config/AGENTS.md (0 bytes, 644)
@@ -25,6 +25,7 @@ CPU="200"
 CREATED="2026-01-01T00:00:00Z"
 DEVICE=""
 DEVICE_INHERIT="no"
+EXIT_AFTER_TASK="no"
 ID="quiet"
 MEMORY="2G"
 MODEL=""

@@ -27,6 +27,8 @@ func TestNormalize(t *testing.T) {
 		{"device", "/dev/../etc/passwd", "", true},
 		{"survive", "Y", "yes", false},
 		{"survive", "maybe", "", true},
+		{"exit-after-task", "1", "yes", false},
+		{"exit-after-task", "sometimes", "", true},
 		{"model", "llm-8080/qwen3", "llm-8080/qwen3", false},
 		{"model", "a\nb", "", true},
 		{"model", "x%i", "", true},
@@ -85,6 +87,11 @@ func TestDefaultsAreValid(t *testing.T) {
 		if r.BrokerMax != "" {
 			if _, err := Normalize(r, r.BrokerMax); err != nil {
 				t.Errorf("BrokerMax of %s: %v", r.Key, err)
+			}
+		}
+		if r.ChildDefault != "" {
+			if _, err := Normalize(r, r.ChildDefault); err != nil {
+				t.Errorf("ChildDefault of %s: %v", r.Key, err)
 			}
 		}
 	}

@@ -68,7 +68,7 @@ check "show prints the password" bash -c "'$R' show kid | grep -q 'password'"
 # --- the broker staggers batch spawns (issue #9) ---
 echo '{"name":"sib1","memory":"1G"}' > "$SOCK/requests/d.json"
 echo '{"name":"sib2","memory":"1G"}' > "$SOCK/requests/e.json"
-check "broker creates both siblings in one batch" "$R" serve-broker head
+check "broker staggers the batch (>=3s between creates)" bash -c "t0=\$(date +%s); '$R' serve-broker head; test \$(( \$(date +%s) - t0 )) -ge 3"
 check "sib1 is up" grep -q '"ok": true' "$SOCK/responses/d.json"
 check "sib2 is up" grep -q '"ok": true' "$SOCK/responses/e.json"
 

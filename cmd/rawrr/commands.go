@@ -2,7 +2,6 @@ package main
 
 import (
 	"bufio"
-	"errors"
 	"flag"
 	"fmt"
 	"os"
@@ -451,9 +450,9 @@ func cmdPrestart(st state.Store, args []string) error {
 // ("Standalone server exited before reporting readiness"). A short pause
 // between creates lets each child's server start before the next child
 // begins. Best-effort by design — the deterministic alternative waits for
-// readiness inside the entrypoint. The sleep holds the state lock, and a
-// huge batch can outlast systemd's default service timeout; the requests it
-// did not consume stay in requests/ and the next .path firing picks them up.
+// readiness inside the entrypoint. The sleeps happen outside the state lock,
+// and the broker unit's TimeoutStartSec is generous so a large batch is not
+// killed mid-request.
 const spawnStagger = 3 * time.Second
 
 func cmdServeBroker(st state.Store, args []string) error {
@@ -461,26 +460,34 @@ func cmdServeBroker(st state.Store, args []string) error {
 	if err != nil {
 		return err
 	}
-	unlock, err := st.Lock()
-	if err != nil {
-		return err
-	}
-	defer unlock()
-	// Errors here are answered per request instead of returned: the requests must be consumed,
-	// or the .path unit fires again and again.
-	parent, perr := st.Session(id)
 	cfg, cerr := st.Config()
 	mailbox := filepath.Join(st.Paths.SessionDir(id), "spawn")
 	var lastCreate time.Time
+	// The lock is taken per create, not across the batch: the stagger sleeps
+	// must not hold "rawrr rm" or "rawrr new" out, and each create re-reads
+	// the parent under the lock. A request whose handling is killed
+	// mid-way is lost — take() consumes the file before the handler runs —
+	// which is why the broker unit sets a generous TimeoutStartSec. Errors
+	// are answered per request instead of returned: the requests must be
+	// consumed, or the .path unit fires again and again.
 	return broker.Serve(mailbox, func(r broker.Request) broker.Response {
-		if perr != nil || cerr != nil {
-			fmt.Println("broker can't run:", errors.Join(perr, cerr))
+		if cerr != nil {
+			fmt.Println("broker can't run:", cerr)
 			return broker.Response{Error: "the host can't create sessions right now; tell the owner"}
 		}
 		if !lastCreate.IsZero() {
 			if d := spawnStagger - time.Since(lastCreate); d > 0 {
-				time.Sleep(d)
+				time.Sleep(d) // no lock held: other rawrr commands stay responsive
 			}
+		}
+		unlock, err := st.Lock()
+		if err != nil {
+			return broker.Response{Error: fmt.Sprintf("the host is busy; try again: %v", err)}
+		}
+		defer unlock()
+		parent, perr := st.Session(id) // re-read under the lock: the head may have gone mid-batch
+		if perr != nil {
+			return broker.Response{Error: "this session no longer exists; tell the owner"}
 		}
 		c, err := create(st, cfg, createRequest{Name: r.Name, Attrs: r.Attrs, Task: r.Task, Parent: &parent,
 			Start: true, Log: os.Stdout})

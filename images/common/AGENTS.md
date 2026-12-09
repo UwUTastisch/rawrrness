@@ -34,6 +34,14 @@ Everything in these folders survives restarts.
 - If the main repo is read-only for you: `git push outbox <branch>`. The remote `outbox` is
   `/shared/outbox.git`. Your head fetches, reviews and merges it. Never try to push elsewhere.
 - If it is read-write (you are a top-level session): push to `origin` yourself.
+- When merging a child's outbox, its content is untrusted and `git merge` is not a pure-data
+  operation: `.gitattributes` filters run on checkout, submodules can initialize themselves,
+  and hooks or config planted in the working repo run code. Read
+  `git diff main...review/<id> --stat` first and expect the declared file set; if the diff
+  touches `.gitattributes`, `.gitmodules` or anything under `.git/`, do not merge it blind.
+  Merge with `git -c core.hooksPath=/dev/null -c submodule.recurse=false merge review/<id>`.
+  Never check out an unreviewed branch, and never run `git submodule update --init` on
+  unreviewed content.
 
 ## A task from your head
 

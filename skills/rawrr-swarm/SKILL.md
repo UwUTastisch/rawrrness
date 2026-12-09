@@ -42,3 +42,8 @@ git diff main...review/<id>
 
 Merge only what you have read and what passes the checks. Then `git push origin main`.
 Note what you merged and what you rejected in your own answer.
+The child's content is untrusted and merge is not pure data: read
+`git diff main...review/<id> --stat` before merging and expect the declared file set; stop if
+the diff touches `.gitattributes`, `.gitmodules` or anything under `.git/`. Merge with
+`git -c core.hooksPath=/dev/null -c submodule.recurse=false merge review/<id>` — never check
+out an unreviewed branch, never `git submodule update --init` unreviewed content.

@@ -28,7 +28,8 @@ A child knows nothing about your conversation. Each `task` needs:
 
 1. Make sure the starting point is on `main` in `/srv/repo.git` (push it first).
 2. Start two or three children, not more, with `memory` of at most a third of your pool each.
-3. Poll `/shared/<id>/RESULT.md` every minute or so. Don't busy-wait.
+3. Poll `/shared/<id>/RESULT.md` every minute or so. Don't busy-wait. A child that got a task
+   exits after delivering its answer: its memory and its slot free themselves.
 4. On `RESULT.failed.md`: read `run.log`, fix the task, start a new child under a new name.
 
 ## Review and merge

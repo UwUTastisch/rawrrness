@@ -246,6 +246,9 @@ func sessionView(in NewInput) render.Session {
 	v.PublishMap = strings.Join(pub, " ")
 	v.Env = []string{
 		"RAWRR_ID=" + s.ID,
+		// RAWRR_PARENT is empty for top-level sessions: the entrypoint uses it to tell
+		// children (one-shot workers, decision 0015) from sessions that keep serving.
+		"RAWRR_PARENT=" + s.Parent,
 		"RAWRR_PROJECT=" + s.Project,
 		"RAWRR_REPO=" + s.Attrs["repo"],
 		"RAWRR_HEAD=" + yesNo(s.IsHead()),

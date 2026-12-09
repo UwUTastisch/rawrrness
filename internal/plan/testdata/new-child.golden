@@ -16,7 +16,7 @@ run     git init --quiet --bare /data/rawrrness/data/sessions/tests/audit.git
 write   /data/rawrrness/data/projects/demo/shared/head/tests/TASK.md (17 bytes, 644)
 run     git init --quiet --bare /data/rawrrness/data/projects/demo/shared/head/tests/outbox.git
 write   /home/rawrr/.config/systemd/user/rawrr-head-tests.slice (199 bytes, 644)
-write   /data/rawrrness/data/quadlet/rawrr-tests.container (2054 bytes, 644)
+write   /data/rawrrness/data/quadlet/rawrr-tests.container (2086 bytes, 644)
 write   /data/rawrrness/data/quadlet/rawrr-tests-fwd.container (658 bytes, 644)
 run     systemctl --user daemon-reload
 run     systemctl --user start rawrr-tests.service
@@ -98,6 +98,7 @@ Volume=/data/rawrrness/data/projects/demo/shared/head/tests:/shared:z
 Volume=/data/rawrrness/skills:/root/.config/opencode/skills/rawrr:ro,z
 Volume=/data/rawrrness/data/projects/demo/repo.git:/srv/repo.git:ro,z
 Environment="RAWRR_ID=tests"
+Environment="RAWRR_PARENT=head"
 Environment="RAWRR_PROJECT=demo"
 Environment="RAWRR_REPO=ro"
 Environment="RAWRR_HEAD=no"

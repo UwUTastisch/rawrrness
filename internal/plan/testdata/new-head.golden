@@ -21,7 +21,7 @@ write   /data/rawrrness/data/sessions/head/etc-opencode/opencode.json (74 bytes,
 write   /data/rawrrness/data/sessions/head/config/AGENTS.md (9 bytes, 644)
 run     git init --quiet --bare /data/rawrrness/data/sessions/head/audit.git
 write   /home/rawrr/.config/systemd/user/rawrr-head.slice (197 bytes, 644)
-write   /data/rawrrness/data/quadlet/rawrr-head.container (1882 bytes, 644)
+write   /data/rawrrness/data/quadlet/rawrr-head.container (1910 bytes, 644)
 write   /data/rawrrness/data/quadlet/rawrr-head-fwd.container (647 bytes, 644)
 run     systemctl --user daemon-reload
 run     systemctl --user enable --now rawrr-broker@head.path
@@ -100,6 +100,7 @@ Volume=/data/rawrrness/skills:/root/.config/opencode/skills/rawrr:ro,z
 Volume=/data/rawrrness/data/sessions/head/spawn:/run/rawrr/spawn:Z
 Volume=/data/rawrrness/data/projects/demo/repo.git:/srv/repo.git:z
 Environment="RAWRR_ID=head"
+Environment="RAWRR_PARENT="
 Environment="RAWRR_PROJECT=demo"
 Environment="RAWRR_REPO=rw"
 Environment="RAWRR_HEAD=yes"

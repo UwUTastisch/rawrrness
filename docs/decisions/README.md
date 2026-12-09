@@ -18,3 +18,5 @@
 | 0014 | [License: GPL-3.0-or-later](0014-license-gpl-3.md) |
 | 0015 | [Child tasks as files in the shared folder](0015-child-tasks-as-files.md) |
 | 0016 | [Relay sockets and the spawn mailbox in separate folders](0016-relay-and-spawn-folders.md) |
+| 0017 | [Bot workflow: proposal branches, issue-comment reports, protected master](0017-bot-workflow.md) |
+| 0018 | [Maintenance material lives under docs/maintenance/](0018-maintenance-material-and-harness.md) |

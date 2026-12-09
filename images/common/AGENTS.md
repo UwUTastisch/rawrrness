@@ -75,8 +75,9 @@ how to split work. The mechanics:
 4. Once a child's work is merged and written down, free its slot: move a request file
    `{"name": "<child-id>", "reap": true}` into `requests/` — any file name works, the request
    is the JSON. The child is stopped and its record removed; its `/shared/<child-id>/` folder
-   and outbox stay. A child that has children of its own is refused: reap those first, deepest
-   first.
+   and outbox stay. A reaped name therefore cannot be reused: give a new child a fresh name,
+   or the request fails because the old shared folder is still there. A child that has
+   children of its own is refused: reap those first, deepest first.
 
 Limits the broker enforces:
 

@@ -8,9 +8,15 @@ on:
 permissions:
   contents: read
 
+# Rapid pushes to the same branch replace queued runs instead of stacking them.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # the gates take seconds-to-minutes; a hung job should not burn runner time
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7

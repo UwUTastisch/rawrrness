@@ -156,6 +156,9 @@ func ForChild(req map[string]string, parent attr.Session, siblings int, cfg Conf
 
 // childDefault is what a child gets for an attribute its request leaves out.
 func childDefault(r attr.Row, parentValue string, parent attr.Session, cfg Config) string {
+	if r.ChildDefault != "" {
+		return r.ChildDefault
+	}
 	switch r.Key {
 	case "device":
 		if parent.Attrs.Bool("device-inherit") {

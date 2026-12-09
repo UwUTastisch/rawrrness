@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"text/tabwriter"
+	"time"
 
 	"rawrrness/internal/apply"
 	"rawrrness/internal/attr"
@@ -444,6 +445,17 @@ func cmdPrestart(st state.Store, args []string) error {
 	return nil
 }
 
+// spawnStagger spaces successful creates within one broker batch (issue #9):
+// children started back-to-back contend for CPU and IO while each one's
+// opencode serve is still coming up, which is when parallel spawns fail
+// ("Standalone server exited before reporting readiness"). A short pause
+// between creates lets each child's server start before the next child
+// begins. Best-effort by design — the deterministic alternative waits for
+// readiness inside the entrypoint. The sleep holds the state lock, and a
+// huge batch can outlast systemd's default service timeout; the requests it
+// did not consume stay in requests/ and the next .path firing picks them up.
+const spawnStagger = 3 * time.Second
+
 func cmdServeBroker(st state.Store, args []string) error {
 	id, err := oneID(args)
 	if err != nil {
@@ -459,10 +471,16 @@ func cmdServeBroker(st state.Store, args []string) error {
 	parent, perr := st.Session(id)
 	cfg, cerr := st.Config()
 	mailbox := filepath.Join(st.Paths.SessionDir(id), "spawn")
+	var lastCreate time.Time
 	return broker.Serve(mailbox, func(r broker.Request) broker.Response {
 		if perr != nil || cerr != nil {
 			fmt.Println("broker can't run:", errors.Join(perr, cerr))
 			return broker.Response{Error: "the host can't create sessions right now; tell the owner"}
+		}
+		if !lastCreate.IsZero() {
+			if d := spawnStagger - time.Since(lastCreate); d > 0 {
+				time.Sleep(d)
+			}
 		}
 		c, err := create(st, cfg, createRequest{Name: r.Name, Attrs: r.Attrs, Task: r.Task, Parent: &parent,
 			Start: true, Log: os.Stdout})
@@ -470,6 +488,7 @@ func cmdServeBroker(st state.Store, args []string) error {
 			fmt.Printf("refused %s from %s: %v\n", r.Name, id, err)
 			return broker.Response{Error: err.Error()}
 		}
+		lastCreate = time.Now()
 		fmt.Printf("created %s for %s\n", c.Session.ID, id)
 		return broker.Response{OK: true, ID: c.Session.ID, Shared: "/shared/" + c.Session.ID, Web: webURL(c.Session)}
 	})

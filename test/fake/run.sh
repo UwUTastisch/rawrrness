@@ -64,6 +64,14 @@ check "snapshot" "$R" snapshot kid
 check "diff shows the agent's change" bash -c "'$R' diff kid | grep -q 'agent'"
 check "ls flags the head" bash -c "'$R' ls | grep -q 'head (1 children)'"
 check "show prints the password" bash -c "'$R' show kid | grep -q 'password'"
+
+# --- the broker staggers batch spawns (issue #9) ---
+echo '{"name":"sib1","memory":"1G"}' > "$SOCK/requests/d.json"
+echo '{"name":"sib2","memory":"1G"}' > "$SOCK/requests/e.json"
+check "broker creates both siblings in one batch" "$R" serve-broker head
+check "sib1 is up" grep -q '"ok": true' "$SOCK/responses/d.json"
+check "sib2 is up" grep -q '"ok": true' "$SOCK/responses/e.json"
+
 check "rm --yes removes head and kid" "$R" rm head --yes
 check "head's data moved to removed/" bash -c "ls '$DATA/removed' | grep -q '^head-'"
 check "head's units are gone" test ! -e "$DATA/quadlet/rawrr-head.container"

@@ -1,6 +1,6 @@
 ---
 name: rawrr-swarm
-description: Split a task across child sessions as a rawrrness head - when to spawn, how to write tasks, how to review and merge the children's outboxes.
+description: Split a task across child sessions as a rawrrness head - when to spawn, how to write tasks, how to review and merge the children's outboxes, and the swarm conventions (questions, proposals, pairs, readable output).
 ---
 
 # Running a swarm as a head
@@ -28,6 +28,7 @@ A child knows nothing about your conversation. Each `task` needs:
 
 1. Make sure the starting point is on `main` in `/srv/repo.git` (push it first).
 2. Start two or three children, not more, with `memory` of at most a third of your pool each.
+   A builder/breaker pair (below) is two of them, run one after the other.
 3. Poll `/shared/<id>/RESULT.md` every minute or so. Don't busy-wait.
 4. On `RESULT.failed.md`: read `run.log`, fix the task, start a new child under a new name.
 
@@ -41,9 +42,9 @@ git diff main...review/<id>
 ```
 
 Before merging, read `/shared/<id>/QUESTIONS.md` if it exists: answer what you can in the
-follow-up task (a new child whose TASK.md carries the answer), and record the rest as decisions
-in the project's findings. Triage `PROPOSAL:` sections of RESULT.md before starting new work:
-rule on each one in the plan or a decisions/ entry, so git log can reconstruct why.
+follow-up task (a new child whose TASK.md carries the answer), and record the rest as a
+`decisions/` entry in the project repo. Triage `PROPOSAL:` sections of RESULT.md before starting
+new work: rule on each one in the plan or a `decisions/` entry, so git log can reconstruct why.
 
 Merge only what you have read and what passes the checks. Then `git push origin main`.
 Note what you merged and what you rejected in your own answer.

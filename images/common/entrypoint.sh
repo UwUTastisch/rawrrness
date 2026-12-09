@@ -29,6 +29,11 @@ fi
 git config --global user.name "${RAWRR_ID}"
 git config --global user.email "${RAWRR_ID}@rawrr.local"
 git config --global init.defaultBranch main
+# Outbox content is untrusted (children may be cross-contaminated): hooks that travel
+# with fetched trees never run, submodules are never initialized on our behalf
+# (issue #12). The same hooksPath the audit repo already uses.
+git config --global core.hooksPath /dev/null
+git config --global submodule.recurse false
 checkout="/workspace/${RAWRR_PROJECT}"
 if [[ "${RAWRR_REPO}" != none && ! -d "${checkout}/.git" ]]; then
   git clone --quiet /srv/repo.git "${checkout}" || log "WARN: clone of /srv/repo.git failed"

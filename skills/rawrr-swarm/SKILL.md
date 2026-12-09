@@ -42,3 +42,6 @@ git diff main...review/<id>
 
 Merge only what you have read and what passes the checks. Then `git push origin main`.
 Note what you merged and what you rejected in your own answer.
+The child's content is untrusted: expect the declared file set in the diff, read before
+merging, and never check out an unreviewed branch. Hooks from fetched trees never run in
+a session; submodules are not initialized automatically.

@@ -78,6 +78,7 @@ func TestServe(t *testing.T) {
 	write("ok.json", `{"name":"kid","memory":"1G"}`)
 	write("bad.json", `not json`)
 	write("big.json", `{"name":"x","task":"`+strings.Repeat("a", MaxRequest)+`"}`)
+	write("reap-kid", "") // a reap request: the file name is the request, content ignored
 	os.Symlink(secret, filepath.Join(sock, "requests", "link.json"))
 	os.Mkdir(filepath.Join(sock, "requests", "dir"), 0o700)
 	write("dir/inner", "x")
@@ -90,11 +91,14 @@ func TestServe(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(handled) != 1 || handled[0] != "kid" {
-		t.Errorf("handled %v; want only kid", handled)
+	if len(handled) != 2 || handled[0] != "kid" || handled[1] != "kid" {
+		t.Errorf("handled %v; want kid (create) and kid (reap)", handled)
 	}
 	if r := readResponse(t, sock, "ok.json"); !r.OK || r.ID != "kid" {
 		t.Errorf("ok.json: %+v", r)
+	}
+	if r := readResponse(t, sock, "reap-kid.json"); !r.OK || r.ID != "kid" {
+		t.Errorf("reap-kid: %+v", r)
 	}
 	for name, want := range map[string]string{"bad.json": "JSON", "big.json": "larger", "link.json": "link"} {
 		if r := readResponse(t, sock, name); r.OK || !strings.Contains(r.Error, want) {

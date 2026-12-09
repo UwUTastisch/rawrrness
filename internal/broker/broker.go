@@ -111,6 +111,12 @@ func take(root *os.Root, name string) Request {
 		req.Err = fmt.Errorf("the request must be a regular file")
 		return req
 	}
+	// reap-<child-id>: the file name is the request, its content is ignored (issue #6).
+	// The handler checks that the target is really a child of the caller.
+	if target, ok := strings.CutPrefix(name, "reap-"); ok {
+		req.Name = target
+		return req
+	}
 	data, err := io.ReadAll(io.LimitReader(f, MaxRequest+1))
 	if err != nil || len(data) > MaxRequest {
 		req.Err = fmt.Errorf("the request is larger than %d bytes", MaxRequest)

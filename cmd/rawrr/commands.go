@@ -464,6 +464,9 @@ func cmdServeBroker(st state.Store, args []string) error {
 			fmt.Println("broker can't run:", errors.Join(perr, cerr))
 			return broker.Response{Error: "the host can't create sessions right now; tell the owner"}
 		}
+		if strings.HasPrefix(r.File, "reap-") {
+			return reapChild(st, id, r.Name)
+		}
 		c, err := create(st, cfg, createRequest{Name: r.Name, Attrs: r.Attrs, Task: r.Task, Parent: &parent,
 			Start: true, Log: os.Stdout})
 		if err != nil {
@@ -473,4 +476,39 @@ func cmdServeBroker(st state.Store, args []string) error {
 		fmt.Printf("created %s for %s\n", c.Session.ID, id)
 		return broker.Response{OK: true, ID: c.Session.ID, Shared: "/shared/" + c.Session.ID, Web: webURL(c.Session)}
 	})
+}
+
+// reapChild removes one of the caller's own children at the head's request (issue #6):
+// the same steps as "rawrr rm <child>" — the unit is stopped, the record and units are
+// removed. The child's shared folder and outbox stay where they are, so reaping is
+// information-safe: it can happen before the head finishes merging. A child that has
+// children of its own is refused; reap those first, deepest first.
+func reapChild(st state.Store, head, target string) broker.Response {
+	if err := attr.CheckID(target); err != nil {
+		return broker.Response{Error: err.Error()}
+	}
+	s, err := st.Session(target)
+	if err != nil {
+		return broker.Response{Error: fmt.Sprintf("reap %s: %v", target, err)}
+	}
+	if s.Parent != head {
+		return broker.Response{Error: fmt.Sprintf("%s is not a child of %s", target, head)}
+	}
+	all, err := st.Sessions()
+	if err != nil {
+		return broker.Response{Error: err.Error()}
+	}
+	if kids := state.Children(all, target); len(kids) > 0 {
+		var names []string
+		for _, k := range kids {
+			names = append(names, k.ID)
+		}
+		return broker.Response{Error: fmt.Sprintf("%s has children (%s); reap them first", target, strings.Join(names, ", "))}
+	}
+	runner := apply.Runner{Roots: []string{st.Paths.Data, st.Paths.UserUnits}, Log: os.Stdout}
+	if err := runner.Apply(plan.Remove(plan.RemoveInput{Paths: st.Paths, Session: s, Stamp: state.Stamp()})); err != nil {
+		return broker.Response{Error: fmt.Sprintf("reap %s: %v", target, err)}
+	}
+	fmt.Printf("reaped %s for %s\n", target, head)
+	return broker.Response{OK: true, ID: target}
 }

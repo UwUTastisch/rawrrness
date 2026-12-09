@@ -64,6 +64,22 @@ check "snapshot" "$R" snapshot kid
 check "diff shows the agent's change" bash -c "'$R' diff kid | grep -q 'agent'"
 check "ls flags the head" bash -c "'$R' ls | grep -q 'head (1 children)'"
 check "show prints the password" bash -c "'$R' show kid | grep -q 'password'"
+
+# --- a head reaps its own children (issue #6) ---
+echo '{"name":"temp","memory":"1G"}' > "$SOCK/drafts/temp.json"
+mv "$SOCK/drafts/temp.json" "$SOCK/requests/temp.json"
+check "broker creates temp for the reap test" "$R" serve-broker head
+echo x > "$SOCK/drafts/reap-web"
+mv "$SOCK/drafts/reap-web" "$SOCK/requests/reap-web"
+echo x > "$SOCK/drafts/reap-temp"
+mv "$SOCK/drafts/reap-temp" "$SOCK/requests/reap-temp"
+check "broker runs for the reaps" "$R" serve-broker head
+check "reap refused a session that is not a child" grep -q 'not a child' "$SOCK/responses/reap-web.json"
+check "broker reaped temp" grep -q '"ok": true' "$SOCK/responses/reap-temp.json"
+check "temp's record is gone" bash -c "! test -d '$DATA/sessions/temp'"
+check "temp's shared folder stays" test -d "$DATA/projects/demo/shared/head/temp"
+check "temp's units are gone" test ! -e "$DATA/quadlet/rawrr-temp.container"
+
 check "rm --yes removes head and kid" "$R" rm head --yes
 check "head's data moved to removed/" bash -c "ls '$DATA/removed' | grep -q '^head-'"
 check "head's units are gone" test ! -e "$DATA/quadlet/rawrr-head.container"

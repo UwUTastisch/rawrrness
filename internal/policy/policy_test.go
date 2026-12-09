@@ -91,37 +91,45 @@ func TestForChild(t *testing.T) {
 		name     string
 		req      map[string]string
 		parent   attr.Session
-		siblings int
+		children []attr.Session
+		live     map[string]bool
 		check    func(attr.Set) bool
 		wantErr  string
 	}{
-		{"defaults come from the parent", map[string]string{}, parent, 0,
+		{"defaults come from the parent", map[string]string{}, parent, nil, nil,
 			func(s attr.Set) bool {
 				return s["os"] == "arch" && s["model"] == "llm-8080/qwen" && s["memory"] == "1G" &&
 					s["repo"] == "ro" && s["spawn"] == "0" && s["device"] == "" && s["survive"] == "no"
 			}, ""},
-		{"same memory as the pool is fine (overcommit)", map[string]string{"memory": "4G"}, parent, 0,
+		{"same memory as the pool is fine (overcommit)", map[string]string{"memory": "4G"}, parent, nil, nil,
 			func(s attr.Set) bool { return s["memory"] == "4G" }, ""},
-		{"more memory than the pool", map[string]string{"memory": "5G"}, parent, 0, nil, "more than the parent"},
-		{"wider network", map[string]string{"network": "open"}, parent, 0, nil, "more than the parent"},
-		{"narrower network", map[string]string{"network": "none"}, parent, 0,
+		{"more memory than the pool", map[string]string{"memory": "5G"}, parent, nil, nil, nil, "more than the parent"},
+		{"wider network", map[string]string{"network": "open"}, parent, nil, nil, nil, "more than the parent"},
+		{"narrower network", map[string]string{"network": "none"}, parent, nil, nil,
 			func(s attr.Set) bool { return s["network"] == "none" && s["ports"] == "" }, ""},
-		{"repo rw is owner-only", map[string]string{"repo": "rw"}, parent, 0, nil, "at most ro"},
-		{"spawn one level less", map[string]string{"spawn": "1"}, parent, 0,
+		{"repo rw is owner-only", map[string]string{"repo": "rw"}, parent, nil, nil, nil, "at most ro"},
+		{"spawn one level less", map[string]string{"spawn": "1"}, parent, nil, nil,
 			func(s attr.Set) bool { return s["spawn"] == "1" }, ""},
-		{"spawn the same depth", map[string]string{"spawn": "2"}, parent, 0, nil, "more than the parent"},
-		{"device is fixed", map[string]string{"device": "/dev/ttyACM0"}, parent, 0, nil, "only the owner"},
-		{"device inherited on opt-in", map[string]string{}, inherit, 0,
+		{"spawn the same depth", map[string]string{"spawn": "2"}, parent, nil, nil, nil, "more than the parent"},
+		{"device is fixed", map[string]string{"device": "/dev/ttyACM0"}, parent, nil, nil, nil, "only the owner"},
+		{"device inherited on opt-in", map[string]string{}, inherit, nil, nil,
 			func(s attr.Set) bool { return s["device"] == "/dev/ttyACM0" }, ""},
-		{"survive is free", map[string]string{"survive": "yes"}, parent, 0,
+		{"survive is free", map[string]string{"survive": "yes"}, parent, nil, nil,
 			func(s attr.Set) bool { return s.Bool("survive") }, ""},
-		{"too many children", map[string]string{}, parent, 2, nil, "limit"},
-		{"parent may not spawn", map[string]string{}, notHead, 0, nil, "may not start"},
-		{"unknown key", map[string]string{"privileged": "yes"}, parent, 0, nil, "unknown attribute"},
+		{"too many live children", map[string]string{}, parent,
+			[]attr.Session{{ID: "a"}, {ID: "b"}}, map[string]bool{"a": true, "b": true}, nil, "limit"},
+		{"a dead child does not hold a slot", map[string]string{}, parent,
+			[]attr.Session{{ID: "a"}, {ID: "b"}}, map[string]bool{"a": true},
+			func(s attr.Set) bool { return true }, ""},
+		{"children that never ran do not hold slots", map[string]string{}, parent,
+			[]attr.Session{{ID: "a"}, {ID: "b"}}, map[string]bool{},
+			func(s attr.Set) bool { return true }, ""},
+		{"parent may not spawn", map[string]string{}, notHead, nil, nil, nil, "may not start"},
+		{"unknown key", map[string]string{"privileged": "yes"}, parent, nil, nil, nil, "unknown attribute"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := ForChild(tt.req, tt.parent, tt.siblings, cfg)
+			got, err := ForChild(tt.req, tt.parent, tt.children, tt.live, cfg)
 			checkResult(t, got, err, tt.check, tt.wantErr)
 		})
 	}

@@ -16,9 +16,10 @@ mkdir -p "$TMP/repo" "$TMP/bin" "$TMP/xdg"
 (cd "$REPO" && tar --exclude=./data --exclude=./bin --exclude=./config/defaults.env -cf - .) | tar -xf - -C "$TMP/repo"
 (cd "$TMP/repo" && go build -o bin/rawrr ./cmd/rawrr)
 for tool in systemctl podman loginctl journalctl; do
-  # Each fake logs its call; "systemctl is-active" answers "active" for every unit.
+  # Each fake logs its call; "systemctl is-active" answers "active" for every rawrr unit,
+  # except the ones listed in $TMP/inactive-units (a test simulates dead children).
   printf '#!/bin/sh\necho "%s $*" >> "%s/calls.log"\n' "$tool" "$TMP" > "$TMP/bin/$tool"
-  [[ "$tool" == systemctl ]] && printf '[ "$2" = is-active ] && for u in "$@"; do case "$u" in rawrr-*) echo active;; esac; done\n' >> "$TMP/bin/$tool"
+  [[ "$tool" == systemctl ]] && printf '[ "$2" = is-active ] && for u in "$@"; do case "$u" in rawrr-*) if [ -f %s/inactive-units ] && grep -qxF "$u" %s/inactive-units; then echo inactive; else echo active; fi;; esac; done\n' "$TMP" "$TMP" >> "$TMP/bin/$tool"
   printf 'exit 0\n' >> "$TMP/bin/$tool"
   chmod +x "$TMP/bin/$tool"
 done
@@ -64,6 +65,21 @@ check "snapshot" "$R" snapshot kid
 check "diff shows the agent's change" bash -c "'$R' diff kid | grep -q 'agent'"
 check "ls flags the head" bash -c "'$R' ls | grep -q 'head (1 children)'"
 check "show prints the password" bash -c "'$R' show kid | grep -q 'password'"
+
+# --- the children limit counts live children only (issue #8) ---
+check "head2 with a single slot" "$R" new --name head2 --project demo --spawn 1 --children 1 --yes
+SOCK2="$DATA/sessions/head2/spawn"
+echo '{"name":"only","memory":"1G"}' > "$SOCK2/requests/only.json"
+check "broker creates only" "$R" serve-broker head2
+echo '{"name":"second","memory":"1G"}' > "$SOCK2/requests/second.json"
+check "broker runs for head2" "$R" serve-broker head2
+check "a live child holds the last slot" grep -q 'live children' "$SOCK2/responses/second.json"
+echo rawrr-only.service > "$TMP/inactive-units"
+echo '{"name":"second","memory":"1G"}' > "$SOCK2/requests/second.json"
+check "a dead child frees its slot" bash -c "'$R' serve-broker head2 && grep -q '\"ok\": true' '$SOCK2/responses/second.json'"
+check "second was created" test -d "$DATA/sessions/second"
+rm "$TMP/inactive-units"
+
 check "rm --yes removes head and kid" "$R" rm head --yes
 check "head's data moved to removed/" bash -c "ls '$DATA/removed' | grep -q '^head-'"
 check "head's units are gone" test ! -e "$DATA/quadlet/rawrr-head.container"

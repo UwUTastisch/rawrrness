@@ -39,7 +39,7 @@ func session(t *testing.T, cfg policy.Config, id string, parent *attr.Session, r
 	if parent == nil {
 		set, err = policy.ForOwner(req, cfg)
 	} else {
-		set, err = policy.ForChild(req, *parent, 0, cfg)
+		set, err = policy.ForChild(req, *parent, nil, nil, cfg)
 	}
 	if err != nil {
 		t.Fatal(err)

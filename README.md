@@ -49,7 +49,7 @@ The first real run, step by step with what to check: `docs/first-run.md`.
 A Linux host with rootless Podman ≥ 5.3, pasta, cgroups v2 with memory/cpu/pids delegated,
 a systemd user session with lingering, Go ≥ 1.24 (to build), and SELinux enforcing (recommended).
 `tested-host-vm/` is the tested setup (Proxmox + cloud-init + hardening guide); other Linux hosts may work, `test/host/host-check.sh` tells you.
-Run `test/host/host-check.sh` first; it tells you what is missing.
+Run `make check-host` first (all host checks; `test/host/host-check.sh`, its first step, tells you what is missing).
 
 ## Repository
 

@@ -2,9 +2,18 @@
 
 SHELL_SCRIPTS := $(shell find . -name '*.sh' -not -path './data/*')
 
-.PHONY: check shellcheck go-check build images
+.PHONY: check shellcheck go-check build images check-host
 
 check: shellcheck go-check
+
+# Host integration checks (Podman + systemd required; run on the target host, never in CI).
+# host-check.sh goes first: it tells you what is missing before the per-feature checks run.
+check-host:
+	./test/host/host-check.sh
+	@for f in test/host/*-check.sh; do \
+		[ "$$f" = test/host/host-check.sh ] && continue; \
+		echo "== $$f"; ./"$$f" || exit 1; \
+	done
 
 shellcheck:
 	shellcheck -S warning $(SHELL_SCRIPTS)

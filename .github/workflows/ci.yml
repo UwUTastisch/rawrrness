@@ -24,5 +24,7 @@ jobs:
           go-version-file: go.mod
       - name: make check (gofmt, vet, go test, shellcheck, no dependencies)
         run: make check
+      # The host integration checks (test/host/, "make check-host") need real Podman and
+      # systemd and run on the target host only — CI cannot run them.
       - name: end to end against fake systemd and Podman
         run: test/fake/run.sh

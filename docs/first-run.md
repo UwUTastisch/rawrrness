@@ -12,7 +12,8 @@ everything as the user that will own the sessions (on the tested VM: `rawrr`).
 ```bash
 cd ~/rawrrness                     # or wherever the repo is; the path must not contain spaces
 go version                         # 1.24 or newer
-make check && make build           # all ok, then bin/rawrr exists
+make check && make build           # all ok, then bin/rawrr exists (CI runs make check on every PR)
+make check-host                    # host integration checks — on this host only; CI cannot run them
 bin/rawrr setup                    # creates config/defaults.env and stops
 $EDITOR config/defaults.env        # LLM_PORTS = your tunnel ports, check PUBLISH_ADDR and TOP_MEMORY
 bin/rawrr setup                    # prints the certificate fingerprint: note it once

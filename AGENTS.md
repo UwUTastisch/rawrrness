@@ -20,7 +20,7 @@ Podman containers, managed by systemd through Quadlet units.
 | `go test ./internal/plan -update` | After an intended change to plans or rendered units: regenerates the golden files in `internal/plan/testdata/`. Review the diff before committing. |
 | `test/fake/run.sh` | After any change to `cmd/` or a plan: runs rawrr end to end against fake systemd and Podman. Must pass. |
 | `make build` / `make images` | Build `bin/rawrr` / the container images in `images/`. |
-| `test/host/*-check.sh` | Host integration tests. Need Podman and systemd; run them on the target VM, not in CI. |
+| `test/host/*-check.sh` | Host integration tests; `make check-host` runs them all. Need Podman and systemd; run them on the target VM, not in CI. |
 | `docs/maintenance/rawrrness-bot/start.sh` | Bot entrypoint on the host: verifies config and app permissions, mints a token, prints work orders, then launches opencode; any failure stops the run. |
 | `docs/maintenance/rawrrness-bot/queue.sh scan` | Prints open bot work orders: labeled issues with a trusted `rawrrness-bot:` command. The trigger label is the single source of truth for open work. |
 

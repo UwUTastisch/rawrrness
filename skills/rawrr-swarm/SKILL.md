@@ -40,5 +40,32 @@ git log --oneline main..review/<id>
 git diff main...review/<id>
 ```
 
+Before merging, read `/shared/<id>/QUESTIONS.md` if it exists: answer what you can in the
+follow-up task (a new child whose TASK.md carries the answer), and record the rest as decisions
+in the project's findings. Triage `PROPOSAL:` sections of RESULT.md before starting new work:
+rule on each one in the plan or a decisions/ entry, so git log can reconstruct why.
+
 Merge only what you have read and what passes the checks. Then `git push origin main`.
 Note what you merged and what you rejected in your own answer.
+
+## Builder and breaker pairs
+
+When a result must be trustworthy, split it in two — sequentially, because the breaker needs
+the builder's output:
+
+1. **Builder** implements and self-verifies, pushes `child/<name>`.
+2. **Breaker** gets the same inputs plus the builder's branch to read (`git fetch
+   /shared/<builder>/outbox.git child/<builder>:review/<builder>`); its only goal is
+   falsification. Its RESULT.md ends with a verdict: `holds`, `breaks-at: <where>`, or
+   `inconclusive: <what>`.
+3. **You adjudicate**: merge what holds, record what broke and why.
+
+Pairs cost two slots; give different pairs different parts of the project, so their biases
+cannot contaminate each other.
+
+## Keep the output readable
+
+The point of a swarm is artifacts a human can re-derive: one STATUS/README that is the single
+source of truth for current state, superseded explicitly by date — never silently stale;
+change-impact notes when a change ripples (what else must change in the same batch); evidence
+on claims, re-verified before merge.

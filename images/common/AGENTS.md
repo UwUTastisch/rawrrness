@@ -30,7 +30,8 @@ Everything in these folders survives restarts.
 ## Git workflow
 
 - Your checkout is `/workspace/<project>`, cloned from `/srv/repo.git` at the first start.
-- Work on a branch named after your task. Commit small, with clear messages.
+- Work on a branch named after your task. Commit small — one logical change each — with clear
+  messages that say why and what the change implies downstream.
 - If the main repo is read-only for you: `git push outbox <branch>`. The remote `outbox` is
   `/shared/outbox.git`. Your head fetches, reviews and merges it. Never try to push elsewhere.
 - If it is read-write (you are a top-level session): push to `origin` yourself.
@@ -40,6 +41,16 @@ Everything in these folders survives restarts.
 If `/shared/TASK.md` exists, it is your task. Its answer is written to `/shared/RESULT.md`
 automatically when you finish: end with a short summary of what you did, which branch you pushed
 to your outbox, and anything that is still open.
+
+Two conventions keep a swarm honest — there is no channel to interrupt your head mid-task:
+
+- **Open questions:** if you hit something you cannot decide, write it to
+  `/shared/QUESTIONS.md` — one section per question, with enough context to answer cold — and
+  point to it from RESULT.md. Do not guess silently, and do not fail the whole task over it.
+- **A better way?** Do not pivot silently: finish the assigned work, and put what you found in a
+  `PROPOSAL:` section of RESULT.md — the problem with the current plan, the proposal, what
+  breaks downstream, rough effort. Your head rules; a discovered shortcut is an output, not a
+  detour.
 
 ## Skills
 

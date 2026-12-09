@@ -42,3 +42,5 @@ git diff main...review/<id>
 
 Merge only what you have read and what passes the checks. Then `git push origin main`.
 Note what you merged and what you rejected in your own answer.
+When a child's work is merged and written down, reap it so its slot comes back:
+a request file `{"name": "<child-id>", "reap": true}` in the spawn mailbox (see AGENTS.md, step 4).

@@ -72,6 +72,11 @@ how to split work. The mechanics:
 3. Watch `/shared/<id>/RESULT.md` (done) or `/shared/<id>/RESULT.failed.md` and
    `/shared/<id>/run.log` (failed). Fetch the child's work with
    `git fetch /shared/<id>/outbox.git <branch>`, review it, merge what is good.
+4. Once a child's work is merged and written down, free its slot: move a request file
+   `{"name": "<child-id>", "reap": true}` into `requests/` — any file name works, the request
+   is the JSON. The child is stopped and its record removed; its `/shared/<child-id>/` folder
+   and outbox stay. A child that has children of its own is refused: reap those first, deepest
+   first.
 
 Limits the broker enforces:
 

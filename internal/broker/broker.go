@@ -27,6 +27,7 @@ type Request struct {
 	Name  string            // the child session's name
 	Task  string            // optional first prompt, written to the child's /shared/TASK.md
 	Attrs map[string]string // everything else, checked by internal/policy
+	Reap  bool              // "reap": true — a verb: remove the named child instead of creating one
 	Err   error             // set when the file could not be read or parsed
 }
 
@@ -116,7 +117,12 @@ func take(root *os.Root, name string) Request {
 		req.Err = fmt.Errorf("the request is larger than %d bytes", MaxRequest)
 		return req
 	}
-	req.Name, req.Task, req.Attrs, req.Err = Parse(data)
+	parsed, perr := Parse(data)
+	if perr != nil {
+		req.Err = perr
+		return req
+	}
+	req.Name, req.Task, req.Attrs, req.Reap = parsed.Name, parsed.Task, parsed.Attrs, parsed.Reap
 	return req
 }
 
@@ -139,30 +145,38 @@ func removeAll(root *os.Root, path string) {
 
 // Parse reads a request: {"name": "tests", "task": "...", "memory": "1G", "ports": [4096], ...}.
 // Attribute values may be strings, numbers, booleans or lists of those.
-func Parse(data []byte) (name, task string, attrs map[string]string, err error) {
+// "reap": true is a verb (issue #6): the request removes its named child instead of
+// creating one. Anything else for "reap" is a parse error, so a reap never runs by
+// accident or by a value the handler cannot tell apart from true.
+func Parse(data []byte) (Request, error) {
 	var raw map[string]json.RawMessage
 	if err := json.Unmarshal(data, &raw); err != nil {
-		return "", "", nil, fmt.Errorf("not a JSON object: %v", err)
+		return Request{}, fmt.Errorf("not a JSON object: %v", err)
 	}
-	attrs = map[string]string{}
+	req := Request{Attrs: map[string]string{}}
 	for k, v := range raw {
 		s, err := scalar(v)
 		if err != nil {
-			return "", "", nil, fmt.Errorf("%s: %v", k, err)
+			return Request{}, fmt.Errorf("%s: %v", k, err)
 		}
 		switch k {
 		case "name":
-			name = s
+			req.Name = s
 		case "task":
-			task = s
+			req.Task = s
+		case "reap":
+			if s != "yes" && s != "no" {
+				return Request{}, fmt.Errorf("reap: want true or false")
+			}
+			req.Reap = s == "yes"
 		default:
-			attrs[k] = s
+			req.Attrs[k] = s
 		}
 	}
-	if name == "" {
-		return "", "", nil, fmt.Errorf(`"name" is missing`)
+	if req.Name == "" {
+		return Request{}, fmt.Errorf(`"name" is missing`)
 	}
-	return name, task, attrs, nil
+	return req, nil
 }
 
 func scalar(v json.RawMessage) (string, error) {

@@ -10,32 +10,36 @@ import (
 
 func TestParse(t *testing.T) {
 	tests := []struct {
-		in        string
-		wantName  string
-		wantAttrs map[string]string
-		wantErr   string
+		in      string
+		want    Request
+		wantErr string
 	}{
 		{`{"name":"tests","memory":"1G","pids":512,"survive":true,"ports":[4096,3000],"task":"Do it."}`,
-			"tests", map[string]string{"memory": "1G", "pids": "512", "survive": "yes", "ports": "4096 3000"}, ""},
-		{`{"memory":"1G"}`, "", nil, "name"},
-		{`[1,2]`, "", nil, "JSON object"},
-		{`{"name":"x","ports":[[1]]}`, "", nil, "simple values"},
-		{`{"name":"x","env":{"A":"b"}}`, "", nil, "unsupported"},
+			Request{Name: "tests", Attrs: map[string]string{"memory": "1G", "pids": "512", "survive": "yes", "ports": "4096 3000"}, Task: "Do it."}, ""},
+		{`{"name":"kid","reap":true}`, Request{Name: "kid", Attrs: map[string]string{}, Reap: true}, ""},
+		{`{"name":"kid","reap":false}`, Request{Name: "kid", Attrs: map[string]string{}}, ""},
+		{`{"memory":"1G"}`, Request{}, "name"},
+		{`[1,2]`, Request{}, "JSON object"},
+		{`{"name":"x","ports":[[1]]}`, Request{}, "simple values"},
+		{`{"name":"x","env":{"A":"b"}}`, Request{}, "unsupported"},
+		{`{"name":"x","reap":"maybe"}`, Request{}, "reap"},
 	}
 	for _, tt := range tests {
-		name, _, attrs, err := Parse([]byte(tt.in))
+		got, err := Parse([]byte(tt.in))
 		if tt.wantErr != "" {
 			if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
 				t.Errorf("Parse(%s) error = %v; want %q", tt.in, err, tt.wantErr)
 			}
 			continue
 		}
-		if err != nil || name != tt.wantName || len(attrs) != len(tt.wantAttrs) {
-			t.Errorf("Parse(%s) = %q, %v, %v", tt.in, name, attrs, err)
+		if err != nil || got.Name != tt.want.Name || got.Task != tt.want.Task || got.Reap != tt.want.Reap ||
+			len(got.Attrs) != len(tt.want.Attrs) {
+			t.Errorf("Parse(%s) = %+v, %v; want %+v", tt.in, got, err, tt.want)
+			continue
 		}
-		for k, v := range tt.wantAttrs {
-			if attrs[k] != v {
-				t.Errorf("Parse(%s): %s = %q; want %q", tt.in, k, attrs[k], v)
+		for k, v := range tt.want.Attrs {
+			if got.Attrs[k] != v {
+				t.Errorf("Parse(%s): %s = %q; want %q", tt.in, k, got.Attrs[k], v)
 			}
 		}
 	}

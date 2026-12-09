@@ -232,33 +232,21 @@ func unitStates(sessions []attr.Session) map[string]string {
 	return states
 }
 
-// liveChildren reports which of a parent's children hold a slot: their unit is running
-// or starting. A child that died or never started must not lock the head out (issue #8).
-// If systemd can't be asked at all, every child counts — the limit stays enforced
-// rather than silently widening.
-func liveChildren(kids []attr.Session) map[string]bool {
-	live := map[string]bool{}
+// liveChildren counts how many of a parent's children hold a slot: their unit is
+// running or starting. A child that died or never started must not lock the head out
+// (issue #8). Uses the same batched is-active query as unitStates; a state we can't
+// read — including systemd being unreachable at all, which answers "?" for everything
+// — counts, so the limit stays enforced rather than silently widening.
+func liveChildren(kids []attr.Session) int {
 	if len(kids) == 0 {
-		return live
+		return 0
 	}
-	args := []string{"systemctl", "--user", "is-active"}
+	states := unitStates(kids)
+	live := 0
 	for _, k := range kids {
-		args = append(args, k.Unit())
-	}
-	out, err := apply.Output(args) // exits non-zero when any unit is inactive
-	if err != nil && strings.TrimSpace(out) == "" {
-		for _, k := range kids {
-			live[k.ID] = true
+		if s := states[k.ID]; s != "inactive" && s != "failed" && s != "unknown" {
+			live++
 		}
-		return live
-	}
-	lines := strings.Split(strings.TrimSpace(out), "\n")
-	for i, k := range kids {
-		unitState := "?"
-		if i < len(lines) {
-			unitState = lines[i]
-		}
-		live[k.ID] = unitState != "inactive" && unitState != "failed" && unitState != "unknown"
 	}
 	return live
 }

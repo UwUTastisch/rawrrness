@@ -106,22 +106,16 @@ func ForOwner(req map[string]string, cfg Config) (attr.Set, error) {
 }
 
 // ForChild validates a request from a head session for a new child.
-// children are the parent's existing child records; live says which of them hold a
-// slot: their unit is running or starting. A child that died or never started must
-// not lock the head out (issue #8), so only live children count against the limit.
-func ForChild(req map[string]string, parent attr.Session, children []attr.Session, live map[string]bool, cfg Config) (attr.Set, error) {
+// liveCount is how many of the parent's children hold a slot: their unit is running
+// or starting. A child that died or never started must not lock the head out (issue
+// #8), so only live children count against the limit.
+func ForChild(req map[string]string, parent attr.Session, liveCount int, cfg Config) (attr.Set, error) {
 	if !parent.IsHead() {
 		return nil, fmt.Errorf("session %s may not start sessions (spawn=0)", parent.ID)
 	}
-	var slots int
-	for _, c := range children {
-		if live[c.ID] {
-			slots++
-		}
-	}
-	if slots >= parent.Attrs.Int("children") {
+	if liveCount >= parent.Attrs.Int("children") {
 		return nil, fmt.Errorf("session %s already has %d live children, its limit (children=%s)",
-			parent.ID, slots, parent.Attrs["children"])
+			parent.ID, liveCount, parent.Attrs["children"])
 	}
 	var errs []error
 	out := attr.Set{}

@@ -50,7 +50,7 @@ func create(st state.Store, cfg policy.Config, req createRequest) (created, erro
 	} else {
 		project = req.Parent.Project
 		kids := state.Children(sessions, req.Parent.ID)
-		set, err = policy.ForChild(req.Attrs, *req.Parent, kids, liveChildren(kids), cfg)
+		set, err = policy.ForChild(req.Attrs, *req.Parent, liveChildren(kids), cfg)
 	}
 	if err != nil {
 		return created{}, err

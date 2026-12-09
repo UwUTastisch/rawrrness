@@ -79,7 +79,7 @@ var Table = []Row{
 	{Key: "spawn", Class: Narrow, Kind: Int, Default: "0", Strict: true,
 		Help: "levels of child sessions this session may start (0 = none)"},
 	{Key: "children", Class: Narrow, Kind: Int, Default: "4",
-		Help: "how many direct children this session may have"},
+		Help: "how many live direct children this session may have at once"},
 	{Key: "device", Class: Fixed, Kind: Paths, Default: "",
 		Help: "host devices passed into the session"},
 	{Key: "device-inherit", Class: Fixed, Kind: Bool, Default: "no",

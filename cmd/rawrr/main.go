@@ -23,6 +23,7 @@ const usage = `rawrr - opencode sessions in boxes
   rawrr show <id>                  details, web address and password
   rawrr start|stop <id>            start or stop a session (stopping a head stops its children)
   rawrr rm <id> [--yes]            remove a session (data moves to data/removed/)
+  rawrr prune [--yes]              remove records of stopped children (shared folders stay)
   rawrr shell <id> [cmd...]        open a shell (or run cmd) inside the session
   rawrr logs <id> [journalctl args] show the session's log, e.g. rawrr logs web1 -f
   rawrr diff <id>                  what the agent changed in its opencode config
@@ -39,7 +40,7 @@ func main() {
 	cmd, args := os.Args[1], os.Args[2:]
 	commands := map[string]func(state.Store, []string) error{
 		"setup": cmdSetup, "new": cmdNew, "ls": cmdList, "show": cmdShow, "models": cmdModels,
-		"start": cmdStart, "stop": cmdStop, "rm": cmdRemove, "shell": cmdShell, "logs": cmdLogs,
+		"start": cmdStart, "stop": cmdStop, "rm": cmdRemove, "prune": cmdPrune, "shell": cmdShell, "logs": cmdLogs,
 		"diff": cmdDiff, "prestart": cmdPrestart, "snapshot": cmdSnapshot, "serve-broker": cmdServeBroker,
 	}
 	run, ok := commands[cmd]

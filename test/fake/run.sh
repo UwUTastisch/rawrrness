@@ -16,9 +16,10 @@ mkdir -p "$TMP/repo" "$TMP/bin" "$TMP/xdg"
 (cd "$REPO" && tar --exclude=./data --exclude=./bin --exclude=./config/defaults.env -cf - .) | tar -xf - -C "$TMP/repo"
 (cd "$TMP/repo" && go build -o bin/rawrr ./cmd/rawrr)
 for tool in systemctl podman loginctl journalctl; do
-  # Each fake logs its call; "systemctl is-active" answers "active" for every unit.
+  # Each fake logs its call; "systemctl is-active" answers "active" for every rawrr unit,
+  # except the ones listed in $TMP/inactive-units (a test simulates dead children).
   printf '#!/bin/sh\necho "%s $*" >> "%s/calls.log"\n' "$tool" "$TMP" > "$TMP/bin/$tool"
-  [[ "$tool" == systemctl ]] && printf '[ "$2" = is-active ] && for u in "$@"; do case "$u" in rawrr-*) echo active;; esac; done\n' >> "$TMP/bin/$tool"
+  [[ "$tool" == systemctl ]] && printf '[ "$2" = is-active ] && for u in "$@"; do case "$u" in rawrr-*) if [ -f %s/inactive-units ] && grep -qxF "$u" %s/inactive-units; then echo inactive; else echo active; fi;; esac; done\n' "$TMP" "$TMP" >> "$TMP/bin/$tool"
   printf 'exit 0\n' >> "$TMP/bin/$tool"
   chmod +x "$TMP/bin/$tool"
 done
@@ -64,6 +65,19 @@ check "snapshot" "$R" snapshot kid
 check "diff shows the agent's change" bash -c "'$R' diff kid | grep -q 'agent'"
 check "ls flags the head" bash -c "'$R' ls | grep -q 'head (1 children)'"
 check "show prints the password" bash -c "'$R' show kid | grep -q 'password'"
+
+# --- rawrr prune removes records of stopped children (issue #8) ---
+echo '{"name":"old","memory":"1G"}' > "$SOCK/requests/old.json"
+check "broker creates old" "$R" serve-broker head
+echo rawrr-old.service > "$TMP/inactive-units"
+check "prune removes the stopped child" "$R" prune --yes
+check "old's record is gone" bash -c "! test -d '$DATA/sessions/old'"
+check "old's shared folder stays" test -d "$DATA/projects/demo/shared/head/old"
+check "running children are not pruned" test -d "$DATA/sessions/kid"
+check "top-level sessions are never pruned" test -d "$DATA/sessions/web"
+check "prune with nothing to do is a no-op" "$R" prune --yes
+rm "$TMP/inactive-units"
+
 check "rm --yes removes head and kid" "$R" rm head --yes
 check "head's data moved to removed/" bash -c "ls '$DATA/removed' | grep -q '^head-'"
 check "head's units are gone" test ! -e "$DATA/quadlet/rawrr-head.container"

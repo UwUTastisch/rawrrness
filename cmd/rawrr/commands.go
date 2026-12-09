@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"text/tabwriter"
 
@@ -324,6 +325,78 @@ func cmdRemove(st state.Store, args []string) error {
 		if err := runner.Apply(plan.Remove(plan.RemoveInput{Paths: st.Paths, Session: t, Stamp: state.Stamp()})); err != nil {
 			return fmt.Errorf("remove %s: %w", t.ID, err)
 		}
+	}
+	return nil
+}
+
+// cmdPrune removes the records of stopped children (issue #8, the owner-side option):
+// the children limit counts child records, so children that died at startup or were
+// stopped keep their head's slots until somebody cleans up. Prune deletes exactly the
+// records whose unit is inactive, failed or unknown — deepest first, so a grandchild
+// never outlives its parent's record. Top-level sessions are never pruned: their
+// record is what rawrr start needs. plan.Remove leaves each child's shared folder and
+// outbox on the host, so pruning loses no work. If systemd cannot be reached, every
+// unit reads "?" and nothing is pruned.
+func cmdPrune(st state.Store, args []string) error {
+	fs := flag.NewFlagSet("prune", flag.ContinueOnError)
+	yes := fs.Bool("yes", false, "don't ask")
+	if err := fs.Parse(flagsFirst(args)); err != nil {
+		return err
+	}
+	unlock, err := st.Lock()
+	if err != nil {
+		return err
+	}
+	defer unlock()
+	sessions, err := st.Sessions()
+	if err != nil {
+		return err
+	}
+	states := unitStates(sessions)
+	var dead []attr.Session
+	for _, s := range sessions {
+		if s.Parent == "" {
+			continue
+		}
+		if u := states[s.ID]; u == "inactive" || u == "failed" || u == "unknown" {
+			dead = append(dead, s)
+		}
+	}
+	if len(dead) == 0 {
+		fmt.Println("Nothing to prune: every session runs, or is top-level.")
+		return nil
+	}
+	byID := map[string]attr.Session{}
+	for _, s := range sessions {
+		byID[s.ID] = s
+	}
+	depth := func(s attr.Session) int {
+		d := 0
+		for s.Parent != "" && d < 64 {
+			p, ok := byID[s.Parent]
+			if !ok {
+				break
+			}
+			s, d = p, d+1
+		}
+		return d
+	}
+	sort.SliceStable(dead, func(i, j int) bool { return depth(dead[i]) > depth(dead[j]) })
+	var names []string
+	for _, s := range dead {
+		names = append(names, s.ID)
+	}
+	in := bufio.NewReader(os.Stdin)
+	if !*yes && !wizard.Confirm(in, os.Stdout, fmt.Sprintf("Prune %d stopped child session(s) (%s)? Records move to data/removed/; their shared folders stay.",
+		len(dead), strings.Join(names, ", "))) {
+		return fmt.Errorf("cancelled")
+	}
+	runner := apply.Runner{Roots: []string{st.Paths.Data, st.Paths.UserUnits}, Log: os.Stdout}
+	for _, s := range dead {
+		if err := runner.Apply(plan.Remove(plan.RemoveInput{Paths: st.Paths, Session: s, Stamp: state.Stamp()})); err != nil {
+			return fmt.Errorf("prune %s: %w", s.ID, err)
+		}
+		fmt.Printf("pruned %s\n", s.ID)
 	}
 	return nil
 }

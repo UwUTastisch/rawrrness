@@ -31,6 +31,9 @@ A child knows nothing about your conversation. Each `task` needs:
 3. Poll `/shared/<id>/RESULT.md` every minute or so. Don't busy-wait.
 4. On `RESULT.failed.md`: read `run.log`, fix the task, start a new child under a new name.
 
+For a result that must be trustworthy, run a builder/breaker pair instead of a single child —
+the task templates are in the `swarm-templates` skill.
+
 ## Review and merge
 
 ```bash
@@ -39,6 +42,10 @@ git fetch /shared/<id>/outbox.git child/<id>:review/<id>
 git log --oneline main..review/<id>
 git diff main...review/<id>
 ```
+
+Children follow the `swarm-templates` skill: read `/shared/<id>/QUESTIONS.md` if it exists and
+answer what you can in the follow-up task; triage `PROPOSAL:` sections of RESULT.md before
+starting new work, so git log can reconstruct why.
 
 Merge only what you have read and what passes the checks. Then `git push origin main`.
 Note what you merged and what you rejected in your own answer.

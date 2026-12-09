@@ -41,6 +41,10 @@ If `/shared/TASK.md` exists, it is your task. Its answer is written to `/shared/
 automatically when you finish: end with a short summary of what you did, which branch you pushed
 to your outbox, and anything that is still open.
 
+Working under a head? The `swarm-templates` skill (next to `rawrr-swarm` in
+`~/.config/opencode/skills/rawrr/`) holds the copy-paste formats — open questions, proposals,
+result summaries, commit style — follow them: your head only sees what you write down.
+
 ## Skills
 
 - Static skills (`~/.config/opencode/skills/rawrr`) are maintained by the owner. Use them; don't

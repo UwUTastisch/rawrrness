@@ -1,6 +1,7 @@
 mkdir   /data/rawrrness/data/projects/demo
 mkdir   /data/rawrrness/data/projects/demo/shared
 run     git clone --quiet --bare /src/repo.git /data/rawrrness/data/projects/demo/repo.git
+run     git -C /data/rawrrness/data/projects/demo/repo.git remote remove origin
 mkdir!  /data/rawrrness/data/sessions/imp
 mkdir   /data/rawrrness/data/sessions/imp/config
 mkdir   /data/rawrrness/data/sessions/imp/config/skills

@@ -70,6 +70,7 @@ git init --quiet "$TMP/src-repo"
 git -C "$TMP/src-repo" -c user.name=rawrr -c user.email=rawrr@rawrr.local commit --quiet --allow-empty -m "imported repo"
 check "new --import clones the source repo" "$R" new --name importer --project imported --import "$TMP/src-repo" --no-start --yes
 check "the imported project has the commit" bash -c "git -C '$DATA/projects/imported/repo.git' log --oneline | grep -q 'imported repo'"
+check "the import does not keep the source as a remote" bash -c "! git -C '$DATA/projects/imported/repo.git' remote get-url origin"
 check "import refuses an existing project" bash -c "! '$R' new --name importer2 --project imported --import '$TMP/src-repo' --no-start --yes"
 check "import refuses a missing source" bash -c "! '$R' new --name importer3 --project imp2 --import '$TMP/nope' --no-start --yes"
 check "import refuses a URL" bash -c "! '$R' new --name importer4 --project imp3 --import 'https://example.invalid/repo.git' --no-start --yes"

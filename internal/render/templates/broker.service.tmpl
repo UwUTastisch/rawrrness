@@ -4,5 +4,9 @@ Description=rawrr broker for session %i
 
 [Service]
 Type=oneshot
+# Generous on purpose: the broker staggers batch spawns by seconds each, and
+# a timeout kill would lose the request in flight (take() consumes the file
+# before the handler runs).
+TimeoutStartSec=15min
 ExecStart={{esc .Bin}} serve-broker %i
 NoNewPrivileges=yes

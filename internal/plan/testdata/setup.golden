@@ -11,7 +11,7 @@ symlink /home/rawrr/.config/containers/systemd/rawrrness -> /data/rawrrness/data
 mkdir   /home/rawrr/.config/systemd/user
 write   /home/rawrr/.config/systemd/user/rawrr.slice (170 bytes, 644)
 write   /home/rawrr/.config/systemd/user/rawrr-broker@.path (248 bytes, 644)
-write   /home/rawrr/.config/systemd/user/rawrr-broker@.service (235 bytes, 644)
+write   /home/rawrr/.config/systemd/user/rawrr-broker@.service (438 bytes, 644)
 run     systemctl --user daemon-reload
 
 ===== /data/rawrrness/data/tls/key.pem
@@ -48,5 +48,9 @@ Description=rawrr broker for session %i
 
 [Service]
 Type=oneshot
+# Generous on purpose: the broker staggers batch spawns by seconds each, and
+# a timeout kill would lose the request in flight (take() consumes the file
+# before the handler runs).
+TimeoutStartSec=15min
 ExecStart=/data/rawrrness/bin/rawrr serve-broker %i
 NoNewPrivileges=yes

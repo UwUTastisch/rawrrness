@@ -18,6 +18,7 @@ type createRequest struct {
 	Project string // ignored for children: they share the parent's project
 	Attrs   map[string]string
 	Task    string
+	Import  string // clone this repo (path or URL) into the new project's repo.git
 	Parent  *attr.Session
 	Start   bool
 	DryRun  bool
@@ -57,6 +58,11 @@ func create(st state.Store, cfg policy.Config, req createRequest) (created, erro
 	if err := attr.CheckProject(project); err != nil {
 		return created{}, err
 	}
+	if req.Import != "" {
+		if err := checkImport(st, project, req.Parent, req.Import); err != nil {
+			return created{}, err
+		}
+	}
 	s := attr.Session{ID: req.Name, Project: project, Slice: policy.ChildSlice(req.Name, req.Parent),
 		Created: state.Now(), Attrs: set}
 	if req.Parent != nil {
@@ -86,7 +92,7 @@ func create(st state.Store, cfg policy.Config, req createRequest) (created, erro
 	}
 	steps := plan.New(plan.NewInput{
 		Paths: st.Paths, Config: cfg, Session: s, Parent: req.Parent,
-		Password: out.Password, AgentsMD: agents, Task: req.Task,
+		Password: out.Password, AgentsMD: agents, Task: req.Task, Import: req.Import,
 		ProjectExists: st.ProjectExists(project), Start: req.Start,
 	})
 	runner := apply.Runner{Roots: []string{st.Paths.Data, st.Paths.UserUnits}, DryRun: req.DryRun, Log: req.Log}
@@ -94,6 +100,22 @@ func create(st state.Store, cfg policy.Config, req createRequest) (created, erro
 		return created{}, fmt.Errorf("create session %s: %w", s.ID, err)
 	}
 	return out, nil
+}
+
+// checkImport validates a --import source before anything is created: only a new
+// project can be imported into, and the source must be reachable now, so a bad path
+// or URL fails before the project folder exists.
+func checkImport(st state.Store, project string, parent *attr.Session, source string) error {
+	if parent != nil {
+		return fmt.Errorf("--import is for new projects; children share their parent's project")
+	}
+	if st.ProjectExists(project) {
+		return fmt.Errorf("project %q exists already; --import creates a new project, pick another --project", project)
+	}
+	if _, err := apply.Output([]string{"git", "ls-remote", source}); err != nil {
+		return fmt.Errorf("--import %s: %w", source, err)
+	}
+	return nil
 }
 
 func imagesExist(s attr.Session) error {

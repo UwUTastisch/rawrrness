@@ -73,6 +73,7 @@ func cmdNew(st state.Store, args []string) error {
 	dryRun := fs.Bool("dry-run", false, "print the plan, change nothing")
 	noStart := fs.Bool("no-start", false, "create but don't start")
 	yes := fs.Bool("yes", false, "don't ask for confirmation")
+	importFrom := fs.String("import", "", "clone an existing repo (path or URL) into the new project")
 	values := map[string]*string{}
 	for _, r := range attr.Table {
 		help := fmt.Sprintf("%s (%s)", r.Help, r.Class)
@@ -92,7 +93,7 @@ func cmdNew(st state.Store, args []string) error {
 		return err
 	}
 	req := createRequest{Name: *name, Project: *project, Attrs: map[string]string{}, Start: !*noStart,
-		DryRun: *dryRun}
+		DryRun: *dryRun, Import: *importFrom}
 	fs.Visit(func(f *flag.Flag) {
 		if _, ok := values[f.Name]; ok {
 			req.Attrs[f.Name] = f.Value.String()

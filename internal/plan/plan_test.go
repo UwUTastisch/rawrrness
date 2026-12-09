@@ -104,6 +104,7 @@ func TestNewGolden(t *testing.T) {
 	child := session(t, cfg, "tests", &head, map[string]string{"memory": "1G"})
 	open := session(t, cfg, "web", nil, map[string]string{"network": "open", "ports": "4096 3000", "repo": "none"})
 	offline := session(t, cfg, "quiet", nil, map[string]string{"network": "none"})
+	imp := session(t, cfg, "imp", nil, map[string]string{})
 
 	tests := []struct {
 		name string
@@ -117,6 +118,8 @@ func TestNewGolden(t *testing.T) {
 			Password: "pw", ProjectExists: true}},
 		{"new-offline", NewInput{Paths: paths, Config: cfg, Session: offline,
 			Password: "pw", ProjectExists: true}},
+		{"new-import", NewInput{Paths: paths, Config: cfg, Session: imp,
+			Password: "pw", AgentsMD: "# agents\n", Import: "/src/repo.git"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) { golden(t, tt.name, dump(New(tt.in))) })

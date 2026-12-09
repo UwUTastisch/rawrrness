@@ -53,15 +53,18 @@ if [[ -f /shared/TASK.md && ! -e /shared/RESULT.md ]]; then
   # itself died (crash at startup), stop waiting at once instead of burning the bound.
   log "waiting for the server on 127.0.0.1:4096 (up to ~2m)"
   ready=no
+  died=no
   for ((i = 0; i < 40; i++)); do
-    kill -0 "${server}" 2>/dev/null || { log "server died; not waiting"; break; }
+    kill -0 "${server}" 2>/dev/null || { log "server died; not waiting"; died=yes; break; }
     if curl -s -o /dev/null --max-time 2 "http://127.0.0.1:4096/"; then
       ready=yes
       break
     fi
     sleep 1
   done
-  [[ "${ready}" == "yes" ]] || log "WARN: server not ready within ~2m; running the task anyway"
+  if [[ "${ready}" != "yes" && "${died}" != "yes" ]]; then
+    log "WARN: server not ready within ~2m; running the task anyway"
+  fi
   log "running /shared/TASK.md"
   if opencode run "$(cat /shared/TASK.md)" > /shared/RESULT.md.part 2> /shared/run.log; then
     mv /shared/RESULT.md.part /shared/RESULT.md

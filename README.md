@@ -56,7 +56,7 @@ Run `test/host/host-check.sh` first; it tells you what is missing.
 | Path | What |
 |---|---|
 | `AGENTS.md` | Rules for anyone — human or agent — changing this repo. Read it first. |
-| `ARCHITECTURE.md` | How it fits together, in one page. |
+| `docs/architecture.md` | How it fits together, in one page. |
 | `docs/decisions/` | Why it is built this way: one record per decision, with test evidence. |
 | `cmd/`, `internal/` | The `rawrr` binary. |
 | `images/` | Containerfiles for sessions (arch, ubuntu, fedora) and the forwarder; `common/AGENTS.md` is what session agents read. |

@@ -7,13 +7,15 @@ SHELL_SCRIPTS := $(shell find . -name '*.sh' -not -path './data/*')
 check: shellcheck go-check
 
 # Host integration checks (Podman + systemd required; run on the target host, never in CI).
-# host-check.sh goes first: it tells you what is missing before the per-feature checks run.
+# host-check.sh goes first and stops the run when prerequisites are missing; the
+# per-feature checks then all run, collecting failures, so one environment-dependent
+# check cannot hide the results of the others.
 check-host:
 	./test/host/host-check.sh
-	@for f in test/host/*-check.sh; do \
+	@fail=0; for f in test/host/*-check.sh; do \
 		[ "$$f" = test/host/host-check.sh ] && continue; \
-		echo "== $$f"; ./"$$f" || exit 1; \
-	done
+		echo "== $$f"; ./"$$f" || { echo "FAIL: $$f"; fail=1; }; \
+	done; exit $$fail
 
 shellcheck:
 	shellcheck -S warning $(SHELL_SCRIPTS)

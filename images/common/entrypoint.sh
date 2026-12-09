@@ -2,8 +2,8 @@
 # Session entrypoint: relays sockets back to 127.0.0.1 ports, discovers the models,
 # prepares the repo, then serves opencode on 127.0.0.1:4096. A task in /shared/TASK.md
 # runs once; a child (RAWRR_PARENT set) exits after delivering its answer, so finished
-# children release their memory and their head's slot. Environment comes from the
-# Quadlet unit (see internal/plan): RAWRR_*.
+# children release their memory (issue #7; with the live-children limit, issue #8,
+# their slot too). Environment comes from the Quadlet unit (see internal/plan): RAWRR_*.
 set -euo pipefail
 
 log() { echo "[rawrr-entrypoint] $*" >&2; }
@@ -56,8 +56,9 @@ if [[ -f /shared/TASK.md && ! -e /shared/RESULT.md ]]; then
     log "task failed, see /shared/run.log"
   fi
   # A child is a one-shot worker (decision 0015): once the answer is on disk — success
-  # or failure — exit, so the container stops, memory is released and the head's child
-  # slot comes back (issues #7, #8). A child started without a task keeps serving.
+  # or failure — exit, so the container stops and memory is released (issue #7); the
+  # head's child slot comes back too, with the live-children limit (issue #8).
+  # A child started without a task keeps serving.
   if [[ -n "${RAWRR_PARENT:-}" ]]; then
     log "task delivered; child exiting"
     kill "${server}" 2>/dev/null || true

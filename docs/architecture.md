@@ -60,7 +60,8 @@ One page on how rawrrness fits together. The *why* behind each part is in `docs/
 6. **Start:** `rawrr prestart` checks the mount sources and snapshots the config; the forwarder
    starts first (`BindsTo`), then the session. Its entrypoint turns the sockets back into
    `127.0.0.1` ports, discovers the models, clones the main repo, runs `/shared/TASK.md` if
-   there is one, and serves opencode on `127.0.0.1:4096` (published with TLS).
+   there is one, and serves opencode on `127.0.0.1:4096` (published with TLS). A child that ran
+   a task exits once its answer is on disk; a session without a task keeps serving.
 7. **Run:** agents work and push to their outboxes; the head reviews and merges.
 8. **Stop / remove:** stopping a slice stops its whole subtree. `rawrr rm` on a parent asks
    whether to remove the subtree or leave children as orphans.

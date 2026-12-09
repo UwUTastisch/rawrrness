@@ -46,6 +46,15 @@ server=$!
 
 # A head can hand a child its first task: /shared/TASK.md. The answer goes to /shared/RESULT.md.
 if [[ -f /shared/TASK.md && ! -e /shared/RESULT.md ]]; then
+  # Wait until the server answers before running the task (issue #9): under boot-time
+  # contention opencode run exits at once when 4096 is not up yet, and the task dies
+  # before it started. Bounded at about two minutes; then run anyway — a task that
+  # cannot run should fail into RESULT.failed.md, not hang.
+  log "waiting for the server on 127.0.0.1:4096 (up to ~2m)"
+  for ((i = 0; i < 40; i++)); do
+    curl -s -o /dev/null --max-time 2 "http://127.0.0.1:4096/" && break
+    sleep 1
+  done
   log "running /shared/TASK.md"
   if opencode run "$(cat /shared/TASK.md)" > /shared/RESULT.md.part 2> /shared/run.log; then
     mv /shared/RESULT.md.part /shared/RESULT.md

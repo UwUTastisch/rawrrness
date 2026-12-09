@@ -62,7 +62,9 @@ how to split work. The mechanics:
 
    `name`: 1-16 lowercase letters and digits, unique on this host. `task`: the child's first
    prompt. Optional: `os`, `network`, `memory`, `cpu`, `pids`, `ports`, `spawn`, `children`,
-   `survive`, `model`. `ports` lists extra ports to publish; the web UI is always published.
+   `survive`, `model`, `exit-after-task`. `ports` lists extra ports to publish; the web UI is always published.
+   Children exit after delivering their task by default (`exit-after-task` defaults to yes for them);
+   pass `"exit-after-task": false` to keep a child serving.
    The models you can choose from (the same as in your own model list):
    `jq -r '.providers | to_entries[] | .key as $p | .value.models | keys[] | "\($p)/\(.)"' ~/.config/opencode/opencode.json`
    Leave them out to get sensible defaults.

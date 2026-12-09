@@ -50,7 +50,7 @@ One page on how rawrrness fits together. The *why* behind each part is in `docs/
    - *fixed* — only you set it (images, mounts, capabilities, model ports, devices, publish address);
    - *narrow* — a child gets the same or stricter (network, allowlist, shared folder, repo);
    - *pool* — drawn from the parent's budget (memory, CPU, processes, sessions, depth, ports);
-   - *free* — no security effect (OS, model, persist, survive).
+   - *free* — no security effect (OS, model, persist, survive, exit-after-task).
    Violations are rejected with a reason. Counters (ports, session counts) are checked under
    one lock file, so parallel requests can't both win.
 4. **Prepare:** folders, the child's shared folder (created by rawrr, never a symlink),
@@ -60,7 +60,9 @@ One page on how rawrrness fits together. The *why* behind each part is in `docs/
 6. **Start:** `rawrr prestart` checks the mount sources and snapshots the config; the forwarder
    starts first (`BindsTo`), then the session. Its entrypoint turns the sockets back into
    `127.0.0.1` ports, discovers the models, clones the main repo, runs `/shared/TASK.md` if
-   there is one, and serves opencode on `127.0.0.1:4096` (published with TLS).
+   there is one, and serves opencode on `127.0.0.1:4096` (published with TLS). A child that ran
+   a task exits once its answer is on disk (`exit-after-task`); a session without a task keeps
+   serving.
 7. **Run:** agents work and push to their outboxes; the head reviews and merges.
 8. **Stop / remove:** stopping a slice stops its whole subtree. `rawrr rm` on a parent asks
    whether to remove the subtree or leave children as orphans.

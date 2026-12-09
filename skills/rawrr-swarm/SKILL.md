@@ -12,7 +12,9 @@ Use this only if `/run/rawrr/spawn/requests` exists (you are a head). The reques
 
 Spawn when the work splits into parts that don't touch the same files and each part can be
 checked on its own (tests for module A, docs, a separate tool). Don't spawn for small tasks:
-every child costs memory from your pool and a full model context.
+every child costs memory from your pool and a full model context. A child that was given a
+task exits after delivering its answer (`exit-after-task`), freeing its memory; ask for
+`"exit-after-task": false` only when it should keep serving.
 
 ## Write the tasks
 

@@ -1,6 +1,7 @@
 mkdir   /data/rawrrness/data/projects/demo
 mkdir   /data/rawrrness/data/projects/demo/shared
 run     git init --quiet --bare --initial-branch=main /data/rawrrness/data/projects/demo/repo.git
+mkdir!  /data/rawrrness/data/projects/demo/shared/head
 mkdir!  /data/rawrrness/data/sessions/head
 mkdir   /data/rawrrness/data/sessions/head/config
 mkdir   /data/rawrrness/data/sessions/head/config/skills
@@ -14,7 +15,6 @@ mkdir   /data/rawrrness/data/sessions/head/spawn
 mkdir   /data/rawrrness/data/sessions/head/spawn/drafts
 mkdir   /data/rawrrness/data/sessions/head/spawn/requests
 mkdir   /data/rawrrness/data/sessions/head/spawn/responses
-mkdir!  /data/rawrrness/data/projects/demo/shared/head
 write   /data/rawrrness/data/sessions/head/session.env (364 bytes, 600)
 write   /data/rawrrness/data/sessions/head/secret.env (49 bytes, 600)
 write   /data/rawrrness/data/sessions/head/etc-opencode/opencode.json (74 bytes, 644)

@@ -79,6 +79,10 @@ check "broker reaped temp" grep -q '"ok": true' "$SOCK/responses/reap-temp.json"
 check "temp's record is gone" bash -c "! test -d '$DATA/sessions/temp'"
 check "temp's shared folder stays" test -d "$DATA/projects/demo/shared/head/temp"
 check "temp's units are gone" test ! -e "$DATA/quadlet/rawrr-temp.container"
+echo '{"name":"temp","memory":"1G"}' > "$SOCK/drafts/temp2.json"
+mv "$SOCK/drafts/temp2.json" "$SOCK/requests/temp2.json"
+check "a reaped name is refused, not wedged" bash -c "'$R' serve-broker head && grep -q 'already exists' '$SOCK/responses/temp2.json'"
+check "the refused name leaves no recordless folder" bash -c "! test -d '$DATA/sessions/temp'"
 
 check "rm --yes removes head and kid" "$R" rm head --yes
 check "head's data moved to removed/" bash -c "ls '$DATA/removed' | grep -q '^head-'"

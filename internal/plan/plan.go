@@ -149,6 +149,12 @@ func New(in NewInput) []Step {
 		)
 	}
 
+	// The shared folder is created first: a reaped child keeps its shared folder
+	// (plan.Remove leaves it for the parent to read), so recreating a reaped name
+	// must fail here — before sessions/<id> exists — instead of leaving a session
+	// directory with no record, which would wedge every later create (issue #6).
+	shared := p.SharedDir(s)
+	steps = append(steps, Step{Op: MkDirNew, Path: shared, Mode: 0o700})
 	steps = append(steps, Step{Op: MkDirNew, Path: dir, Mode: 0o700})
 	for _, sub := range []string{"config", "config/skills", "config/skills/rawrr", "runtime", "home", "work",
 		"relay", "etc-opencode"} {
@@ -159,9 +165,7 @@ func New(in NewInput) []Step {
 			steps = append(steps, Step{Op: MkDir, Path: filepath.Join(dir, sub), Mode: 0o700})
 		}
 	}
-	shared := p.SharedDir(s)
 	steps = append(steps,
-		Step{Op: MkDirNew, Path: shared, Mode: 0o700},
 		Step{Op: Write, Path: filepath.Join(dir, "session.env"), Mode: 0o600, Data: s.Format()},
 		Step{Op: Write, Path: filepath.Join(dir, "secret.env"), Mode: 0o600, Data: render.SecretEnv(in.Password)},
 		Step{Op: Write, Path: filepath.Join(dir, "etc-opencode", "opencode.json"), Mode: 0o644,

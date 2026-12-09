@@ -488,10 +488,9 @@ func reapChild(st state.Store, head, target string) broker.Response {
 		return broker.Response{Error: err.Error()}
 	}
 	s, err := st.Session(target)
-	if err != nil {
-		return broker.Response{Error: fmt.Sprintf("reap %s: %v", target, err)}
-	}
-	if s.Parent != head {
+	if err != nil || s.Parent != head {
+		// One message for "no such record" and "not your child": a head should not
+		// learn which ids exist elsewhere on the host.
 		return broker.Response{Error: fmt.Sprintf("%s is not a child of %s", target, head)}
 	}
 	all, err := st.Sessions()

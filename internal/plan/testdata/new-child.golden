@@ -1,3 +1,4 @@
+mkdir!  /data/rawrrness/data/projects/demo/shared/head/tests
 mkdir!  /data/rawrrness/data/sessions/tests
 mkdir   /data/rawrrness/data/sessions/tests/config
 mkdir   /data/rawrrness/data/sessions/tests/config/skills
@@ -7,7 +8,6 @@ mkdir   /data/rawrrness/data/sessions/tests/home
 mkdir   /data/rawrrness/data/sessions/tests/work
 mkdir   /data/rawrrness/data/sessions/tests/relay
 mkdir   /data/rawrrness/data/sessions/tests/etc-opencode
-mkdir!  /data/rawrrness/data/projects/demo/shared/head/tests
 write   /data/rawrrness/data/sessions/tests/session.env (374 bytes, 600)
 write   /data/rawrrness/data/sessions/tests/secret.env (49 bytes, 600)
 write   /data/rawrrness/data/sessions/tests/etc-opencode/opencode.json (74 bytes, 644)

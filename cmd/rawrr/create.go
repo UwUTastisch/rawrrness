@@ -104,9 +104,10 @@ func create(st state.Store, cfg policy.Config, req createRequest) (created, erro
 }
 
 // checkImport validates a --import source before anything is created: only a new
-// project can be imported into, and the source must be a local path that exists,
-// so a bad path fails before the project folder exists. URLs are refused: import
-// stays host-local and never triggers a network fetch.
+// project can be imported into, and the source must be an existing local
+// directory, so a bad path fails before the project folder exists. URLs and
+// scp-style remotes are refused: import stays host-local and never triggers a
+// network fetch.
 func checkImport(st state.Store, project string, parent *attr.Session, source string) error {
 	if parent != nil {
 		return fmt.Errorf("--import is for new projects; children share their parent's project")
@@ -115,18 +116,27 @@ func checkImport(st state.Store, project string, parent *attr.Session, source st
 		return fmt.Errorf("project %q exists already; --import creates a new project, pick another --project", project)
 	}
 	if isRemote(source) {
-		return fmt.Errorf("--import %s: not a local path; import refuses URLs, fetch the repo yourself and pass a path", source)
+		return fmt.Errorf("--import %s: not a local path; import refuses URLs and remote specs, fetch the repo yourself and pass a path", source)
 	}
-	if _, err := apply.Output([]string{"git", "ls-remote", source}); err != nil {
+	if fi, err := os.Stat(source); err != nil || !fi.IsDir() {
+		return fmt.Errorf("--import %s: not an existing local directory", source)
+	}
+	if _, err := apply.Output([]string{"git", "ls-remote", "--", source}); err != nil {
 		return fmt.Errorf("--import %s: %w", source, err)
 	}
 	return nil
 }
 
 // isRemote reports whether source looks like something that needs the network
-// (a URL or an scp-style remote path) rather than a local path.
+// rather than a local path: a URL ("://"), a git@ transport, or an scp-style
+// "host:/path" / "user@host:/path" (a colon in the first path component is
+// never part of a plain local path we accept).
 func isRemote(source string) bool {
-	return strings.Contains(source, "://") || strings.HasPrefix(source, "git@")
+	if strings.Contains(source, "://") || strings.HasPrefix(source, "git@") {
+		return true
+	}
+	first, _, _ := strings.Cut(source, "/")
+	return strings.Contains(first, ":")
 }
 
 func imagesExist(s attr.Session) error {

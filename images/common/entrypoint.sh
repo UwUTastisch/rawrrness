@@ -29,9 +29,10 @@ fi
 git config --global user.name "${RAWRR_ID}"
 git config --global user.email "${RAWRR_ID}@rawrr.local"
 git config --global init.defaultBranch main
-# Outbox content is untrusted (children may be cross-contaminated): hooks that travel
-# with fetched trees never run, submodules are never initialized on our behalf
-# (issue #12). The same hooksPath the audit repo already uses.
+# Outbox content is untrusted (children may be cross-contaminated): git does not deliver
+# hooks through trees, but an agent or tool can leave one behind in .git/hooks —
+# those never run, and submodules are never initialized on our behalf (issue #12).
+# The same hooksPath the audit repo already uses.
 git config --global core.hooksPath /dev/null
 git config --global submodule.recurse false
 checkout="/workspace/${RAWRR_PROJECT}"

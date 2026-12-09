@@ -246,6 +246,7 @@ func sessionView(in NewInput) render.Session {
 	v.PublishMap = strings.Join(pub, " ")
 	v.Env = []string{
 		"RAWRR_ID=" + s.ID,
+		"RAWRR_EXIT_AFTER_TASK=" + s.Attrs["exit-after-task"],
 		"RAWRR_PROJECT=" + s.Project,
 		"RAWRR_REPO=" + s.Attrs["repo"],
 		"RAWRR_HEAD=" + yesNo(s.IsHead()),

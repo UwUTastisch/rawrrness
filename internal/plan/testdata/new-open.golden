@@ -14,7 +14,7 @@ write   /data/rawrrness/data/sessions/web/etc-opencode/opencode.json (74 bytes, 
 write   /data/rawrrness/data/sessions/web/config/AGENTS.md (0 bytes, 644)
 run     git init --quiet --bare /data/rawrrness/data/sessions/web/audit.git
 write   /home/rawrr/.config/systemd/user/rawrr-web.slice (195 bytes, 644)
-write   /data/rawrrness/data/quadlet/rawrr-web.container (1704 bytes, 644)
+write   /data/rawrrness/data/quadlet/rawrr-web.container (1743 bytes, 644)
 write   /data/rawrrness/data/quadlet/rawrr-web-fwd.container (662 bytes, 644)
 run     systemctl --user daemon-reload
 
@@ -89,6 +89,7 @@ Volume=/data/rawrrness/data/sessions/web/etc-opencode:/etc/opencode:ro,Z
 Volume=/data/rawrrness/data/projects/demo/shared/web:/shared:z
 Volume=/data/rawrrness/skills:/root/.config/opencode/skills/rawrr:ro,z
 Environment="RAWRR_ID=web"
+Environment="RAWRR_EXIT_AFTER_TASK=no"
 Environment="RAWRR_PROJECT=demo"
 Environment="RAWRR_REPO=none"
 Environment="RAWRR_HEAD=no"

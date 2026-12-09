@@ -14,7 +14,7 @@ write   /data/rawrrness/data/sessions/quiet/etc-opencode/opencode.json (74 bytes
 write   /data/rawrrness/data/sessions/quiet/config/AGENTS.md (0 bytes, 644)
 run     git init --quiet --bare /data/rawrrness/data/sessions/quiet/audit.git
 write   /home/rawrr/.config/systemd/user/rawrr-quiet.slice (199 bytes, 644)
-write   /data/rawrrness/data/quadlet/rawrr-quiet.container (1710 bytes, 644)
+write   /data/rawrrness/data/quadlet/rawrr-quiet.container (1749 bytes, 644)
 run     systemctl --user daemon-reload
 
 ===== /data/rawrrness/data/sessions/quiet/session.env
@@ -87,6 +87,7 @@ Volume=/data/rawrrness/data/projects/demo/shared/quiet:/shared:z
 Volume=/data/rawrrness/skills:/root/.config/opencode/skills/rawrr:ro,z
 Volume=/data/rawrrness/data/projects/demo/repo.git:/srv/repo.git:z
 Environment="RAWRR_ID=quiet"
+Environment="RAWRR_EXIT_AFTER_TASK=no"
 Environment="RAWRR_PROJECT=demo"
 Environment="RAWRR_REPO=rw"
 Environment="RAWRR_HEAD=no"

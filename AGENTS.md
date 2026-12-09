@@ -85,6 +85,12 @@ second actor, and not a claim that machinery enforces every line. Only
 branch protection, start.sh's permission gate and queue.sh's trust
 filtering are enforced; the rest is self-restraint the agent must honor.
 
+- **Bot auth is the default for GitHub actions in this repo.** `gh` on this
+  host may be logged in as a human owner — never use that login for repo work
+  (issues, PRs, comments, labels). Mint the short-lived bot token and pass it
+  per command:
+  `GH_TOKEN="$(docs/maintenance/rawrrness-bot/bot-token.sh token)" gh ...`
+  (tokens live ~1 h; on a 401, mint a new one). Never print or paste the token.
 - Every bot action is attributed to `rawrrness-bot[bot]`: commits use the
   repository-local git identity set to the bot's noreply address, never a
   human name or email.

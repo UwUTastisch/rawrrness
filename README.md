@@ -79,8 +79,3 @@ These are deliberate. Changing one needs a decision record first.
 - **No managing model servers.** They run elsewhere and arrive through SSH tunnels.
 - **No session adoption.** Orphans are flagged, not re-parented.
 - **No settings "just in case".** Prefer deleting code to adding options.
-
-## License
-
-GPL-3.0-or-later. Add the license text before the first release:
-`curl -fsSL https://www.gnu.org/licenses/gpl-3.0.txt -o LICENSE`.
